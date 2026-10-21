@@ -1,190 +1,1522 @@
 <!DOCTYPE html>
-<html lang="zh">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>复印纸加工自动计算</title>
-  <style>
-    body { font-family: sans-serif; max-width: 500px; margin: auto; padding: 20px; }
-    h2 { text-align: center; }
-    label {
-      display: flex;
-      margin-top: 10px;
-      align-items: flex-start;
-    }
-    label > span {
-      display: inline-block;
-      width: 50%;
-      text-align: right;
-      padding-right: 10px;
-      box-sizing: border-box;
-      line-height: 1.2;
-      user-select: none;
-    }
-    label > div {
-      width: 50%;
-      box-sizing: border-box;
-    }
-    input, select {
-      width: 100%;
-      padding: 6px 8px;
-      box-sizing: border-box;
-      font-size: 14px;
-      margin-top: 0;
-    }
-    .note-inline {
-      font-size: 12px;
-      color: gray;
-      margin-top: 2px;
-      white-space: normal;
-      line-height: 1.2;
-      user-select: none;
-    }
-    .output {
-      margin-top: 20px;
-      font-weight: bold;
-      font-size: 18px;
-      color: green;
-      text-align: center;
-    }
-    .note {
-      font-size: 12px;
-      color: gray;
-      margin-top: 8px;
-      user-select: none;
-    }
-    .small-note {
-      font-size: 12px;
-      color: gray;
-      margin-top: 8px;
-      user-select: none;
-      text-align: center;
-    }
-  </style>
+<html lang="zh" data-page-node-id="7C2Pp2PeLK0ilbe5DI7Y7k">
+<head data-page-node-id="O6J8Ywv6Lq35glCKjVjgTb">
+<meta charset="UTF-8" data-page-node-id="2c2TA0egXBKcVajJND23p9" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="dstTaGd3gCuzCUwadQrjIU" />
+<title>复印纸加工自动计算</title>
+<style>
+  :root {
+    --line: #e3e3e3;
+    --muted: #8a8a8a;
+    --main: #0f6e56;
+    --main-soft: #eaf3ee;
+  }
+  * { -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    max-width: 520px;
+    margin: auto;
+    padding: 18px 16px 40px;
+    color: #222;
+    background: #fff;
+  }
+  h2 { text-align: center; font-size: 19px; font-weight: 600; margin: 6px 0 4px; }
+  .sub-title { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+
+  fieldset {
+    border: none;
+    border-top: 1px solid var(--line);
+    margin: 0 0 6px;
+    padding: 10px 0 2px;
+    min-width: 0;   /* fieldset 默认 min-width:min-content，长文字会把整行撑出屏幕 */
+  }
+  legend {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 0 6px 0 0;
+    letter-spacing: .5px;
+  }
+  label {
+    display: flex;
+    align-items: flex-start;
+    margin-top: 7px;
+  }
+  label > span.name {
+    display: inline-block;
+    width: 34%;
+    text-align: right;
+    padding-right: 10px;
+    box-sizing: border-box;
+    line-height: 1.3;
+    font-size: 14px;
+    user-select: none;
+    padding-top: 7px;
+  }
+  label > div { width: 66%; box-sizing: border-box; min-width: 0; }
+  input, select {
+    width: 100%;
+    padding: 7px 9px;
+    box-sizing: border-box;
+    font-size: 15px;
+    font-family: inherit;
+    border: 1px solid #d9d9d9;
+    border-radius: 7px;
+    background: #fff;
+    color: #222;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--main); }
+  .hidden { display: none !important; }
+  .hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.3;
+    user-select: none;
+  }
+
+  .result-box {
+    margin-top: 22px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .row-main {
+    padding: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    background: var(--main-soft);
+  }
+  .row-main + .row-main { border-top: 1px solid #dbe8e1; }
+  .row-main .lbl { font-size: 13px; color: #2f5d4c; }
+  .row-main .tiny { font-size: 11px; color: #8a8a8a; margin-left: 4px; }
+  .row-main .val { font-size: 22px; font-weight: 700; color: var(--main); font-variant-numeric: tabular-nums; }
+  .row-main .val small { font-size: 12px; font-weight: 400; margin-left: 2px; }
+
+  .metrics {
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.9;
+    color: #444;
+  }
+  .metrics b { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .metrics .d { color: #ccc; margin: 0 6px; }
+  .metrics .tiny { font-size: 11px; color: var(--muted); }
+
+  .foot {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-top: 18px;
+    text-align: center;
+  }
+  .reset {
+    display: block;
+    margin: 16px auto 0;
+    font-size: 12px;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .reset:active { background: #f4f4f4; }
+
+  .head { position: relative; padding-top: 4px; }
+
+  .mini {
+    flex: 0 0 auto;
+    border: 1px solid #cfe3d9;
+    background: var(--main-soft);
+    color: var(--main);
+    border-radius: 7px;
+    padding: 0 13px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mini:active { background: #dcece3; }
+  .link-del { color: #c0392b; text-decoration: underline; cursor: pointer; }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 3px;
+    margin: 2px 0 14px;
+    background: #fafafa;
+  }
+  .tabs button {
+    flex: 1;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    font-size: 13px;
+    color: #667;
+    padding: 7px 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .tabs button.on {
+    background: var(--main);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(15,110,86,.25);
+  }
+
+  /* -------- 原纸行的删除按钮 -------- */
+  .del-btn {
+    flex: 0 0 auto;
+    align-self: center;
+    border: 1px solid #f0d5d0;
+    background: #fdf3f1;
+    color: #c0392b;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 7px 9px;
+    margin-left: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .del-btn:active { background: #f8e3df; }
+
+  /* -------- 手机端：底部常驻结果条 + 版面压缩 -------- */
+  .livebar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(255,255,255,.96);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -3px 12px rgba(0,0,0,.07);
+    padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+    z-index: 40;
+  }
+  .lb-sum {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .lb-price {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--main);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 10px 12px 76px; }
+    h2 { font-size: 17px; margin: 2px 0 2px; }
+    .sub-title { margin-bottom: 10px; }
+    .tabs { margin-bottom: 10px; padding: 2px; }
+    .tabs button { padding: 6px 0; font-size: 12px; }
+    fieldset { padding: 7px 0 2px; }
+    label { margin-top: 6px; }
+    label > span.name { font-size: 13px; padding-top: 6px; padding-right: 8px; width: 38%; }
+    label > div { min-width: 0; }              /* 允许 flex 收缩，防长文字把行撑出屏幕 */
+    label > div > div { min-width: 0; }
+    input, select { min-width: 0; padding: 5px 7px; font-size: 14px; border-radius: 6px; }
+    label > div > div > input,
+    label > div > div > select { flex: 1 1 0; width: auto; }   /* 同行多框（外径/内径、门幅÷条数）平分宽度 */
+    .hint { font-size: 10px; margin-top: 1px; line-height: 1.3; }
+    .result-box { margin-top: 12px; }
+    .row-main { padding: 9px 11px; }
+    .row-main .val { font-size: 19px; }
+    .metrics { padding: 8px 11px; font-size: 12px; line-height: 1.5; }
+    .metrics .tiny, .row-main .tiny { font-size: 10px; line-height: 1.4; word-break: break-all; }
+    .foot { display: none; }        /* 长说明手机上收起，电脑端不受影响 */
+    .reset { margin-top: 10px; }
+    .livebar { display: flex; }     /* 手机上常驻显示结果，滚到哪都能看见 */
+  }
+</style>
 </head>
-<body>
-  <h2>复印纸加工自动计算</h2>
+<body data-page-node-id="xo5dKKLpduH7ZdTy9KbC6z">
 
-  <label>
-    <span>吨价（元/吨）：</span>
-    <div><input type="number" id="tonPrice" value="4900" /></div>
+<div class="livebar" id="livebar">
+  <span class="lb-sum" id="lbSum"></span>
+  <span class="lb-price" id="lbPrice"></span>
+</div>
+
+<div class="head" data-page-node-id="dBsZyJ8wY1BSfhjEFmn0Cc">
+  <h2 id="pageTitle">复印纸加工自动计算</h2>
+</div>
+<div class="sub-title" id="pageSub" data-page-node-id="l373gVL9BoKVqPasEraVRY">静电原分切 · 成品单价核算</div>
+
+<div class="tabs" id="tabs">
+  <button data-mode="copy" class="on">复印纸</button>
+  <button data-mode="offset">双胶纸</button>
+  <button data-mode="receipt">收银纸</button>
+</div>
+
+<div id="panel-copy">
+
+<fieldset data-page-node-id="N6trWe1QQ3FufsC71JbUYH">
+  <legend data-page-node-id="1sVbUBwbWGpJBTNTgjHdtl">规格</legend>
+
+  <label data-page-node-id="YnYf46SfbRfcGO0Fu47BOG">
+    <span class="name" data-page-node-id="KceptPLzV9dPm3fXcR9BHL">纸张尺寸：</span>
+    <div data-page-node-id="aQKmE9gUkb6R5052hHMygh"><select id="size" data-page-node-id="kkb75yHokpxhrxtTgL0fmz"></select></div>
   </label>
 
-  <label>
-    <span>实际克数（g）：</span>
-    <div><input type="number" id="weight" value="70" /></div>
+  <label data-page-node-id="PhohEIiRTeg8zlfB5X9FJd">
+    <span class="name" data-page-node-id="iyMOahXYecNDRwWPHRWXMX">包装数量：</span>
+    <div data-page-node-id="mUIUdkkbexG8b99DHxQC7O">
+      <select id="pack" data-page-node-id="lyzrfO9e9M09QlDhUtLiNj"></select>
+      <div class="hint" id="packHint" data-page-node-id="N0vjTb7UBHaYXPKpzWSamu"></div>
+    </div>
   </label>
 
-  <label>
-    <span>实际张数：</span>
-    <div><input type="number" id="sheets" value="500" /></div>
+  <label id="packCustomRow" class="hidden" data-page-node-id="cK3b7CoOJ3JgvxEaAARY3S">
+    <span class="name" data-page-node-id="bpyMfxYpSG8gF5mMQaacDU">自定义包数：</span>
+    <div data-page-node-id="k1uBXa8Ozfj7kwklhmD4TA">
+      <input type="number" id="packCustom" value="5" min="1" step="1" inputmode="numeric" data-page-node-id="ULnnVxCFvyXD4gRqtFxPI7" />
+      <div class="hint" data-page-node-id="ehmbzTzXBkQmA5LXuTUJch">一箱装几包，填几就是几</div>
+    </div>
   </label>
 
+  <label data-page-node-id="gpoRoLiF3XHr88wjon3CYV">
+    <span class="name" data-page-node-id="xCttCIWdWUw7wXBzejLf2z">吨价（元/吨）：</span>
+    <div data-page-node-id="BRr9jDmwYgQS2scBOBsCwf"><input type="number" id="tonPrice" value="4900" inputmode="decimal" data-page-node-id="SD3uC0SFHPE1t1MHMIed7G" /></div>
+  </label>
+
+  <label data-page-node-id="Z19haEAQxg3utb6NvZjiek">
+    <span class="name" data-page-node-id="XoOPXt94RB5oPEOGNF2AkZ">加工费（元/吨）：</span>
+    <div data-page-node-id="GnvLmoNhDuRiikAZeDNtCX">
+      <input type="number" id="processing" value="130" inputmode="decimal" data-page-node-id="GVt4FDWHkePPHN9IGCCMpA" />
+      <div class="hint" id="procHint" data-page-node-id="G1TQGBNKwCY403iTYVkr2S">与吨价相加后折算，默认 130</div>
+    </div>
+  </label>
+
+  <label data-page-node-id="3iIdSE5TbvntQtK2ePFqew">
+    <span class="name" data-page-node-id="xiRzRvVYDnNrRTtxaDAEUa">实际克数（g）：</span>
+    <div data-page-node-id="RADthexKtXxBTxfAAgjMtu"><input type="number" id="gsm" value="70" inputmode="decimal" data-page-node-id="gYmxuBPTVzx7yfHvFDv05U" /></div>
+  </label>
+
+  <label data-page-node-id="y9hZVwQFIsZcftkKkjtjxr">
+    <span class="name" data-page-node-id="YBDduVtDJLXIlcekS4ocAD">实际张数：</span>
+    <div data-page-node-id="F1eIqrq1FerU4f25x5QNuE"><input type="number" id="sheets" value="500" inputmode="numeric" data-page-node-id="VMi3QSB0vg8geSIGcUbZu0" /></div>
+  </label>
+</fieldset>
+
+<fieldset data-page-node-id="61k3gBZVnB95IGi8zFlqgh">
+  <legend data-page-node-id="BswAwqqzL1gTJx9H1p4Zgd">包装材料</legend>
+
+  <label data-page-node-id="qAOUIFujwnzG2HYu9W3iSU">
+    <span class="name" data-page-node-id="P02WEgjWSFMHzilPJx6zpr">内包（元/包）：</span>
+    <div data-page-node-id="JGvenvHBFfeEr13R7O62vG">
+      <input type="number" id="inner" value="0.22" step="0.01" inputmode="decimal" data-page-node-id="VJaNSWHZbYh3dG9bYIR4G9" />
+      <div class="hint" id="innerHint" data-page-node-id="5zAlhzuzFGbbrkBp57rwdt"></div>
+    </div>
+  </label>
+
+  <label data-page-node-id="Q1gXoFgdbqLSdP833SBOgd">
+    <span class="name" data-page-node-id="DF6m9FDHxS680FFn2Yvqg2">纸箱（元/箱）：</span>
+    <div data-page-node-id="6dDDZLLU26EGdnkPVUejJC">
+      <input type="number" id="carton" value="0" step="0.01" inputmode="decimal" data-page-node-id="3YkCGcaIIdsHy4bluBzNRS" />
+      <div class="hint" id="cartonHint" data-page-node-id="IC6YbgMyrfZHRXtzAUqxIr"></div>
+    </div>
+  </label>
+
+  <label data-page-node-id="KgZb7OMHePsvpz9QAvEnAv">
+    <span class="name" data-page-node-id="aNkDA1oeThClFq0zCbXPSy">运费（元/箱）：</span>
+    <div data-page-node-id="yjXPtd8BO9CrS1bTDVaDEu">
+      <input type="number" id="freight" value="0" step="0.01" inputmode="decimal" data-page-node-id="qIzifLdDZHXIRxqP6Ecjbn" />
+      <div class="hint" id="freightHint" data-page-node-id="hooccWqsRbghPeAoQ0vaYY"></div>
+    </div>
+  </label>
+</fieldset>
+
+<div class="result-box" data-page-node-id="pPbBM5jGaVOealFzFkvdjj">
+  <div class="row-main" data-page-node-id="OitQuBffgi3IfyTB3CwdEp">
+    <span class="lbl" data-page-node-id="SW4woOAl8DKZDSim52rYcU">成品单价 · 含代工费</span>
+    <span class="val" data-page-node-id="eFDf02yqrD6SdtMrwsSurF"><span id="result" data-page-node-id="EaP50sfzNg2uMjniVAzSw1">0.00</span><small id="unit1" data-page-node-id="KPkiTUtvjA9udEhCzNJEPC">元/包</small></span>
+  </div>
+  <div class="row-main" data-page-node-id="PJV7BhNv1ilFQqD0iiVDU3">
+    <span class="lbl" data-page-node-id="9QbiiYfQ7lxTAXYddql40f">成品单价 · 含运费<span class="tiny" id="shipNote" data-page-node-id="6iTApR39hYWv6iFK5BH8bv"></span></span>
+    <span class="val" data-page-node-id="chYrIcVhnezzjYeWWfD3r8"><span id="resultShip" data-page-node-id="eWuzmwX26SEjbV9kHr59PI">0.00</span><small id="unit2" data-page-node-id="qcnhfAKZPMu2S6yD29StDg">元/包</small></span>
+  </div>
+  <div class="metrics" data-page-node-id="KKP9n3eEA2LD4zXRBFUz9L">
+    <div data-page-node-id="osTPBghP6Fn0HmMTHPk3ZS">折合单价：<b id="perPack" data-page-node-id="ClRUlhgYanhHRJvVevXvSy">0.00</b> 元/包</div>
+    <div class="tiny" id="breakdown" data-page-node-id="7008R5WGL35Ciu0auDDcZ0"></div>
+    <div data-page-node-id="Y2fjS19tnE33Sj13qb9XvV">吨产出：<b id="tonPacks" data-page-node-id="lSLX9BB0f5izEDCauDzC04">0</b> 包/吨<span id="tonBoxWrap" data-page-node-id="epjLw7wWa7oiPiAM5PVG0t"><span class="d" data-page-node-id="5RSFGYB497FAbDXEQwWEVp">·</span>折 <b id="tonBoxes" data-page-node-id="Tw4SrGrA5taUwjG58tZwxg">0</b> 箱/吨</span></div>
+    <div data-page-node-id="maUQWbXcY0rxpynF1D94x8"><span id="weightLbl" data-page-node-id="gi6rodeFtc47KmBsDVVuSD">单包消耗</span>：<b id="boxWeight" data-page-node-id="ojcC5AsSzBFkhlH1JiilLG">0.00</b> kg<span class="d" data-page-node-id="mMCXhSrkbzjXLhJ1y8jgn9">·</span><span class="tiny" id="weightWay" data-page-node-id="sd8HuHzxoYUnuIyCQFlSvG">结算口径</span></div>
+    <div data-page-node-id="WVbqCQZ84nDYyAAMf6y6h4">实际重量：<b id="realWeight" data-page-node-id="2yEuRlt6ixbcMFx2PznSTu">0.00</b> kg<span class="d" data-page-node-id="SMEFmO1b4JcUOoIIjGEFGP">·</span><span class="tiny" id="realNote" data-page-node-id="B9m3uuTnknXb9W6VqGyAuT"></span></div>
+  </div>
+</div>
+
+<div class="foot" data-page-node-id="mW5iWSrxXg9yhuAxc9AkGD">
+  加工费单独计，换纸型自动带默认（A4/A3 130、A5 300、K型 200 元/吨），可手改；运费默认 0，按实际填。<br  data-page-node-id="HeyuIz9pavXvP871IrJfkk"/>
+  纸箱按箱价计，1 包也可填（不带箱就填 0）；箱价大于 0 时单价按「元/箱」显示。<br  data-page-node-id="6unTKlXwaydJ82E94CQGw7"/>
+  A4/A3 为滚刀切，按 452 包/吨结算口径；A5·8K·16K 为平刀切，按大纸令（每令 500 张 × 开数）计算，含切边损耗。
+</div>
+
+<button class="reset" id="reset" data-page-node-id="mbJUz0gISuTyb15J8ephsu">恢复默认值</button>
+
+</div><!-- /panel-copy -->
+
+<!-- ==================== 双胶纸计算 ==================== -->
+<div id="panel-offset" class="hidden">
+
+<fieldset>
+  <legend>规格</legend>
+
   <label>
-    <span>包数：</span>
+    <span class="name">纸张规格：</span>
     <div>
-      <select id="packs">
-        <option value="5">5 包</option>
-        <option value="8">8 包</option>
+      <select id="oSize">
+        <option value="zheng">正度 787×1092</option>
+        <option value="da">大度 889×1194</option>
+        <option value="custom">自定义…</option>
+      </select>
+      <div class="hint" id="oSizeHint"></div>
+    </div>
+  </label>
+
+  <label id="oCustomRow" class="hidden">
+    <span class="name">自定义尺寸（mm）：</span>
+    <div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input type="number" id="oW" placeholder="宽" inputmode="numeric" />
+        <span style="color:#bbb;">×</span>
+        <input type="number" id="oH" placeholder="高" inputmode="numeric" />
+      </div>
+      <div class="hint" id="oCustomHint">选自定义后必须手填宽、高两边尺寸</div>
+    </div>
+  </label>
+
+  <label>
+    <span class="name">克重（g/m²）：</span>
+    <div><input type="number" id="oGsm" value="70" inputmode="decimal" /></div>
+  </label>
+
+  <label>
+    <span class="name">每令张数：</span>
+    <div>
+      <input type="number" id="oSheets" value="500" inputmode="numeric" />
+      <div class="hint">平板纸常规 500 张/令</div>
+    </div>
+  </label>
+
+  <label>
+    <span class="name">吨价（元/吨）：</span>
+    <div><input type="number" id="oTonPrice" value="5800" inputmode="decimal" /></div>
+  </label>
+
+  <label>
+    <span class="name">加工费（元/吨）：</span>
+    <div>
+      <input type="number" id="oProc" value="100" inputmode="decimal" />
+      <div class="hint" id="oProcHint">默认 100，可手改</div>
+    </div>
+  </label>
+</fieldset>
+
+<div class="result-box">
+  <div class="row-main">
+    <span class="lbl">每令价 · 含加工费</span>
+    <span class="val"><span id="oResult">0.00</span><small>元/令</small></span>
+  </div>
+  <div class="metrics">
+    <div>令重：<b id="oReamWeight">0.00</b> kg<span class="d">·</span>每吨 <b id="oReamsPerTon">0</b> 令</div>
+    <div>折合单价：<b id="oPerSheet">0.0000</b> 元/张</div>
+    <div class="tiny" id="oBreakdown"></div>
+    <div class="tiny" id="oAreaNote"></div>
+  </div>
+</div>
+
+<div class="foot">
+  令重 = 克重 × 大纸面积 × 每令张数 ÷ 1000；令价 =（吨价 + 加工费）× 令重 ÷ 1000。<br />
+  加工费默认 100 元/吨，可手改。<br />
+  要按开数分切成小规格（如 A4）报价，切到「复印纸」那套算。
+</div>
+
+<button class="reset" id="oReset">恢复默认值</button>
+
+</div><!-- /panel-offset -->
+
+<!-- ==================== 收银纸计算 ==================== -->
+<div id="panel-receipt" class="hidden">
+
+<fieldset>
+  <legend>卷长</legend>
+
+  <label>
+    <span class="name">成品门幅：</span>
+    <div>
+      <select id="rSize">
+        <option value="57">57mm（常规小票）</option>
+        <option value="80">80mm（常规小票）</option>
+        <option value="custom">自定义…</option>
+      </select>
+      <div class="hint" id="rSizeHint"></div>
+    </div>
+  </label>
+
+  <label>
+    <span class="name">原纸：</span>
+    <div>
+      <div style="display:flex; gap:6px; align-items:flex-start;">
+        <select id="rPaper" style="flex:1; min-width:0;"></select>
+        <button type="button" class="del-btn hidden" id="rPaperDel">删除</button>
+      </div>
+      <div class="hint" id="rPaperHint">换原纸自动带克重与厚度，可手改</div>
+    </div>
+  </label>
+
+  <label id="rPaperAddRow" class="hidden">
+    <span class="name">新原纸名称：</span>
+    <div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input type="text" id="rPaperName" placeholder="如 晨鸣 80 克" style="flex:1; min-width:0;" />
+        <button class="mini" id="rPaperSave">保存</button>
+      </div>
+      <div class="hint" id="rPaperAddHint"></div>
+    </div>
+  </label>
+
+  <label>
+    <span class="name">克重（g/m²）：</span>
+    <div>
+      <input type="number" id="rGsm" value="70" inputmode="decimal" />
+      <div class="hint">只用于算单卷重量、每吨卷数</div>
+    </div>
+  </label>
+
+  <label>
+    <span class="name">厚度（mm）：</span>
+    <div>
+      <input type="number" id="rThick" value="0.095" step="0.001" inputmode="decimal" />
+      <div class="hint" id="rThickHint">决定卷长，换纸种会带默认值</div>
+    </div>
+  </label>
+
+  <label>
+    <span class="name">卷长取值：</span>
+    <div>
+      <select id="rLenMode">
+        <option value="auto">按外径/内径/厚度算</option>
+        <option value="manual">直接填米数</option>
       </select>
     </div>
   </label>
 
-  <label>
-    <span>内包：</span>
+  <label id="rOdRow">
+    <span class="name">外径 / 内径（mm）：</span>
     <div>
-      <input type="number" id="innerCost" value="0.22" step="0.01" />
-      <div class="note-inline">(默认0.22)</div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input type="number" id="rOd" value="45" inputmode="decimal" placeholder="外径" />
+        <span style="color:#bbb;">/</span>
+        <input type="number" id="rId" value="25" inputmode="decimal" placeholder="内径" />
+      </div>
+      <div class="hint">卷长 = π ×（外径² − 内径²）÷ 4 ÷ 厚度</div>
+    </div>
+  </label>
+
+  <label id="rLenRow" class="hidden">
+    <span class="name">每卷米数（m）：</span>
+    <div>
+      <input type="number" id="rLen" value="43.19" step="0.01" inputmode="decimal" />
+      <div class="hint">按实测/约定米数直接填，不参与外径推算</div>
+    </div>
+  </label>
+</fieldset>
+
+<fieldset>
+  <legend>分切与费用</legend>
+
+  <label>
+    <span class="name">母卷门幅 / 条数：</span>
+    <div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input type="number" id="rWeb" value="775" inputmode="decimal" placeholder="门幅mm" />
+        <span style="color:#bbb;">÷</span>
+        <input type="number" id="rStrips" value="14" inputmode="numeric" placeholder="条数" />
+      </div>
+      <div class="hint" id="rSlitHint"></div>
     </div>
   </label>
 
   <label>
-    <span>箱盖：</span>
+    <span class="name">每平米价（元/m²）：</span>
     <div>
-      <input type="number" id="boxTop" value="0.65" step="0.01" />
-      <div class="note-inline">(默认5包0.65，8包0.90，牛皮5包0.4)</div>
+      <input type="number" id="rPpm" value="0.62" step="0.01" inputmode="decimal" />
+      <div class="hint" id="rPpmHint"></div>
     </div>
   </label>
 
   <label>
-    <span>箱底：</span>
-    <div>
-      <input type="number" id="boxBottom" value="1.15" step="0.01" />
-      <div class="note-inline">(默认5包1.15，8包1.75，红淮星0.95，牛皮5包0.8)</div>
-    </div>
+    <span class="name">辅料人工（元/卷）：</span>
+    <div><input type="number" id="rAux" value="0.09" step="0.01" inputmode="decimal" /></div>
   </label>
 
-  <div class="output">
-    成品单价-含代工费：<span id="result">0.0000</span> 元/箱
-  </div>
-  <div class="output">
-    成品单价-含运费：<span id="resultWithShipping">0.0000</span> 元/箱
-  </div>
+  <label>
+    <span class="name">利润（元/卷）：</span>
+    <div><input type="number" id="rProfit" value="0.01" step="0.01" inputmode="decimal" /></div>
+  </label>
 
-  <div class="note" style="text-align:center;">
-    加工费固定为 100 元。仅用于内部计算使用。
-  </div>
+  <label>
+    <span class="name">卷数：</span>
+    <div>
+      <input type="number" id="rQty" value="1" min="1" step="1" inputmode="numeric" />
+      <div class="hint">填 1 就是单卷价</div>
+    </div>
+  </label>
+</fieldset>
 
-  <div class="note" style="font-size:14px; color:gray; margin-top:20px; text-align:center;">
-    <div>吨成品数量：<span id="tonOutput">0.0000</span>（箱）</div>
-    <div>单箱消耗：<span id="consumeOutput">0.0000</span>（kg）</div>
+<div class="result-box">
+  <div class="row-main">
+    <span class="lbl">单卷价 · 含税</span>
+    <span class="val"><span id="rResult">0.00</span><small>元/卷</small></span>
   </div>
+  <div class="row-main">
+    <span class="lbl">合计 · <span id="rQtyLbl">1</span> 卷</span>
+    <span class="val"><span id="rTotal">0.00</span><small>元</small></span>
+  </div>
+  <div class="metrics">
+    <div>卷长：<b id="rLenOut">0.00</b> m<span class="d">·</span>单卷面积：<b id="rArea">0.0000</b> m²</div>
+    <div>折合：<b id="rPerM">0.000</b> 元/米<span class="d">·</span><b id="rPerSqm">0.0000</b> 元/m²</div>
+    <div>单卷重量：<b id="rRollKg">0.00</b> kg<span class="d">·</span>每吨约 <b id="rPerTon">0</b> 卷</div>
+    <div class="tiny" id="rBreakdown"></div>
+  </div>
+</div>
 
-  <script>
-    function setDefaultPackagingCosts(packCount) {
-      const boxTopInput = document.getElementById('boxTop');
-      const boxBottomInput = document.getElementById('boxBottom');
-      if (packCount === 5) {
-        boxTopInput.value = "0.65";
-        boxBottomInput.value = "1.15";
-      } else if (packCount === 8) {
-        boxTopInput.value = "0.90";
-        boxBottomInput.value = "1.75";
-      }
+<div class="foot">
+  卷长 = π ×（外径² − 内径²）÷ 4 ÷ 厚度；条宽 = 母卷门幅 ÷ 条数。<br />
+  单卷价 = 卷长 × 条宽 × 每平米价 + 辅料人工 + 利润（辅料人工、利润都按「卷」计）。<br />
+  57 预置：45/25/0.095，775 ÷ 14 条，0.62 元/m²，辅料 0.09，利润 0.01；<br />
+  80 预置：门幅 785 ÷ 10 条，0.66 元/m²，辅料 0.19，利润 0，卷长按 43.19 m 直接填。
+</div>
+
+<button class="reset" id="rReset">恢复默认值</button>
+
+</div><!-- /panel-receipt -->
+
+<script>
+/* ============================================================
+   配置区：以后加规格只改这里，不用动下面的计算逻辑
+   ------------------------------------------------------------
+   两种算法，按实际分切方式选，别混用：
+
+   ① mode:'roll' 滚刀切（A4、A3）—— 直接套结算包数
+      BASE_PACKS_PER_TON  A4·70g·500张/包 每吨的结算包数 = 452
+                          （真实约 458 包，多出的 5~6 包归加工厂）
+      coef                面积系数，相对 A4 的倍数：A4=1  A3=2
+      每吨包数 = 452 ÷ coef × (70/克重) × (500/张数)
+
+   ② mode:'sheet' 平刀切（A5、8K、16K）—— 按大纸令算，切边浪费自动体现
+      pw / ph             大纸尺寸（mm），如 A5 用 846×1194，K型用 787×1092
+      cut                 一张大纸开几个成品（开数）
+      每令 500 张大纸，每吨包数 =
+        1e6 ÷ (克重 × 大纸面积m² × 500) × (500 × 开数 ÷ 每包张数)
+
+   其他：
+   area               成品单张面积（m²），只用于算实际重量
+   inner              内包默认值（元/包），按纸型不同，可手改
+   proc               加工费默认值（元/吨）：A4/A3=130  A5=300  K型=200，可手改
+   packs / def        预设包装数量 / 默认包数（另有「自定义」可选）
+   CARTON             纸箱默认价（元/箱），规格-包数 对应；没列到的一律 0，手填
+   CARTON_WEIGHT      纸箱毛重（kg），只用于「实际重量」
+   INNER_RATIO        内包价系数：只有 100 张小包半价，其余张数一律整包价
+   ============================================================ */
+const BASE_PACKS_PER_TON = 452;
+const BASE_GSM = 70;
+const BASE_SHEETS = 500;
+const REAM_SHEETS = 500;   // 大纸每令 500 张
+
+const SPEC = {
+  A4:  { name: 'A4',  dim: '210×297', mode: 'roll',  coef: 1,   area: 0.06237, inner: 0.22, proc: 130, def: 5,  packs: [1, 5, 8] },
+  A3:  { name: 'A3',  dim: '297×420', mode: 'roll',  coef: 2,   area: 0.12474, inner: 0.44, proc: 130, def: 4,  packs: [1, 4] },
+  A5:  { name: 'A5',  dim: '148×210', mode: 'sheet', pw: 846, ph: 1194, cut: 32, area: 0.03108, inner: 0.18, proc: 300, def: 10, packs: [1, 10] },
+  '8K':  { name: '8K',  dim: '270×390', mode: 'sheet', pw: 787, ph: 1092, cut: 8,  area: 0.10530, inner: 0.40, proc: 200, def: 4, packs: [1, 4] },
+  '16K': { name: '16K', dim: '195×270', mode: 'sheet', pw: 787, ph: 1092, cut: 16, area: 0.05265, inner: 0.20, proc: 200, def: 8, packs: [1, 8] }
+};
+
+// 纸箱默认价（元/箱）：只给有把握的档位预设；没列的（含 1 包、自定义）默认 0，手填
+const CARTON = {
+  'A4-5':  1.50,
+  'A4-8':  2.20,
+  'A3-4':  2.20,
+  'A5-10': 1.50,
+  '8K-4':  2.20,
+  '16K-8': 2.20
+};
+
+// 纸箱毛重（kg），只用于算「实际重量」；未列的按包数估：≤5 包 0.4，>5 包 0.6
+const CARTON_WEIGHT = {
+  'A4-5':  0.4,
+  'A4-8':  0.6,
+  'A3-4':  0.6,
+  'A5-10': 0.4,
+  '8K-4':  0.6,
+  '16K-8': 0.6
+};
+
+// 内包价系数（按实际张数）：内包默认 = SPEC[size].inner × 系数
+// 只有 100 张小包才是半价；390 / 400 / 450 / 495 / 500 张这些接近整包的，一律整包价。
+// 想加档位直接在这里加一行，例如 250: 0.7（不加就按 1 算）
+const INNER_RATIO = {
+  100: 0.5
+};
+
+const STORAGE_KEY = 'cpc.state.v8';
+
+let innerDirty = false;   // 手改过内包价，停止跟随张数
+let cartonDirty = false;  // 手改过箱价，自定义包数变动时不再覆盖
+let procDirty = false;    // 手改过加工费，换纸型时不再套新默认值
+
+/* ---------------- 以上是配置，以下不用改 ---------------- */
+
+const $ = id => document.getElementById(id);
+
+function num(id) {
+  const v = parseFloat($(id).value);
+  return isFinite(v) ? v : 0;
+}
+
+function innerRatioOf(sheets) {
+  if (!(sheets > 0)) return 1;
+  return INNER_RATIO[sheets] ?? 1;
+}
+
+function innerDefault(sizeKey) {
+  return +(SPEC[sizeKey].inner * innerRatioOf(num('sheets'))).toFixed(2);
+}
+
+// 当前包数：预设直接取，自定义取输入框
+function currentPacks() {
+  const v = $('pack').value;
+  if (v === 'custom') {
+    const n = parseInt($('packCustom').value, 10);
+    return n > 0 ? n : 1;
+  }
+  return parseInt(v, 10) || 1;
+}
+
+function isCustomPack() { return $('pack').value === 'custom'; }
+
+function cartonDefaultOf(sizeKey, packs) {
+  return CARTON[sizeKey + '-' + packs] ?? 0;
+}
+
+// 纸箱毛重（kg）：有实测值用实测，没有按包数估（与是否带箱无关，带箱才计）
+function cartonWeightOf(sizeKey, packs) {
+  const w = CARTON_WEIGHT[sizeKey + '-' + packs];
+  if (w !== undefined) return w;
+  return packs <= 5 ? 0.4 : 0.6;
+}
+
+// 每吨出多少包
+//   滚刀：按 452 结算口径等比缩放
+//   平刀：按大纸令算 —— 一令 500 张大纸 → 500×开数 张成品 → 除以每包张数
+function tonPacksOf(sizeKey, gsm, sheets) {
+  if (!(gsm > 0 && sheets > 0)) return 0;
+  const s = SPEC[sizeKey];
+
+  if (s.mode === 'roll') {
+    return BASE_PACKS_PER_TON / s.coef * (BASE_GSM / gsm) * (BASE_SHEETS / sheets);
+  }
+
+  const paperArea = s.pw * s.ph / 1e6;                       // 大纸面积 m²
+  const reamsPerTon = 1e6 / (gsm * paperArea * REAM_SHEETS);  // 每吨大纸令数
+  return reamsPerTon * (REAM_SHEETS * s.cut) / sheets;        // 每吨成品包数
+}
+
+function fillSizeOptions() {
+  $('size').innerHTML = Object.keys(SPEC)
+    .map(k => `<option value="${k}">${SPEC[k].name}（${SPEC[k].dim}）</option>`)
+    .join('');
+}
+
+function fillPackOptions(sizeKey, keepPack) {
+  const preset = SPEC[sizeKey].packs;
+  $('pack').innerHTML = preset
+    .map(p => `<option value="${p}">${p} 包</option>`)
+    .join('') + '<option value="custom">自定义…</option>';
+
+  const keep = String(keepPack ?? '');
+  const target = preset.map(String).includes(keep) ? keep : String(SPEC[sizeKey].def);
+  $('pack').value = target;
+  return target;
+}
+
+// 套默认值：内包、纸箱（没预设的档位默认 0，例如 1 包 / 自定义，需要时手填）
+function applyDefaults(sizeKey, packs) {
+  innerDirty = false;
+  cartonDirty = false;
+  $('inner').value = innerDefault(sizeKey).toFixed(2);
+  $('carton').value = cartonDefaultOf(sizeKey, packs).toFixed(2);
+}
+
+function updateHints(sizeKey, packs, hasBox) {
+  const s = SPEC[sizeKey];
+  const sheets = num('sheets');
+  const ratio = innerRatioOf(sheets);
+  const tp = tonPacksOf(sizeKey, num('gsm'), sheets);
+  const tpText = tp ? tp.toFixed(2) + ' 包' : '—';
+
+  $('innerHint').textContent = (ratio === 1
+    ? `${s.name} · ${sheets || '—'} 张按整包价 ${s.inner}`
+    : `${s.name} · ${sheets || '—'} 张按 ${ratio} 折 ${(s.inner * ratio).toFixed(2)}（整包 ${s.inner}）`)
+    + (s.est ? ' · 值为估值，请核对' : '');
+
+  const def = cartonDefaultOf(sizeKey, packs);
+  $('cartonHint').textContent = def > 0
+    ? `默认 ${def.toFixed(2)}，可改；不带箱填 0`
+    : (packs > 1
+        ? '这档没预设箱价，请填实际价（不带箱填 0）'
+        : '1 包默认不带箱；要带箱就填箱价（如 0.42）');
+
+  $('freightHint').textContent = '默认 0，按实际运费填';
+
+  $('procHint').textContent = `与吨价相加后折算 · ${s.name} 默认 ${s.proc} 元/吨`;
+
+  const way = s.mode === 'roll'
+    ? `滚刀 · 452 口径`
+    : `平刀 · 大纸 ${s.pw}×${s.ph} · ${s.cut} 开 · 利用率 ${(s.cut * s.area / (s.pw * s.ph / 1e6) * 100).toFixed(2)}%`;
+  $('packHint').textContent = (isCustomPack() ? `自定义 ${packs} 包` : `${packs} 包`)
+    + ` · ${way} · 每吨 ${tpText}`
+    + (hasBox ? ' · 按箱算' : ' · 按包算');
+}
+
+function calculate() {
+  const sizeKey = $('size').value;
+  const packs = currentPacks();
+  const tp = tonPacksOf(sizeKey, num('gsm'), num('sheets'));
+
+  // 内包默认值跟随张数（手动改过则不覆盖）
+  if (!innerDirty) $('inner').value = innerDefault(sizeKey).toFixed(2);
+
+  const paperCost = tp > 0 ? num('tonPrice') / tp * packs : 0;
+  const procCost  = tp > 0 ? num('processing') / tp * packs : 0;
+  const innerCost = num('inner') * packs;
+  const cartonCost = num('carton');          // 填了就计，0 就是不带箱
+  const hasBox = cartonCost > 0;
+  const unit = hasBox ? '元/箱' : '元/包';
+
+  const cost = paperCost + procCost + innerCost + cartonCost;
+  const withShip = cost + num('freight');
+
+  $('result').textContent = cost.toFixed(2);
+  $('resultShip').textContent = withShip.toFixed(2);
+  $('shipNote').textContent = num('freight') > 0 ? '' : '（未填运费）';
+  $('unit1').textContent = unit;
+  $('unit2').textContent = unit;
+
+  $('perPack').textContent = (cost / packs).toFixed(2);
+  $('breakdown').textContent = '单价构成：纸 ' + paperCost.toFixed(2)
+    + ' + 加工 ' + procCost.toFixed(2)
+    + ' + 内包 ' + innerCost.toFixed(2)
+    + (hasBox ? ' + 箱 ' + cartonCost.toFixed(2) : '')
+    + ' = ' + cost.toFixed(2);
+
+  $('tonPacks').textContent = tp ? tp.toFixed(2) : '—';
+  $('tonBoxes').textContent = tp ? (tp / packs).toFixed(2) : '—';
+  $('tonBoxWrap').style.display = hasBox ? '' : 'none';
+
+  $('weightLbl').textContent = hasBox ? '单箱消耗'
+    : (packs > 1 ? `${packs} 包消耗` : '单包消耗');
+
+  // 单箱消耗（结算口径：滚刀=452口径，平刀=大纸口径，原逻辑不变）
+  $('boxWeight').textContent = tp ? ((1000 / tp) * packs).toFixed(2) : '—';
+  $('weightWay').textContent = SPEC[sizeKey].mode === 'roll' ? '452 结算口径' : '大纸口径';
+
+  // 实际重量 ≈ 克重 × 页数 × 包数 × 单张面积 ÷ 1000 + 纸箱毛重
+  const paperKg = num('gsm') * num('sheets') * packs * SPEC[sizeKey].area / 1000;
+  const boxKg = hasBox ? cartonWeightOf(sizeKey, packs) : 0;
+  $('realWeight').textContent = (paperKg + boxKg).toFixed(2);
+  $('realNote').textContent = boxKg
+    ? `纸 ${paperKg.toFixed(2)} + 箱 ${boxKg}`
+    : `纸 ${paperKg.toFixed(2)}`;
+
+  updateHints(sizeKey, packs, hasBox);
+  save();
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      size: $('size').value,
+      pack: $('pack').value,
+      packCustom: $('packCustom').value,
+      tonPrice: $('tonPrice').value,
+      processing: $('processing').value,
+      gsm: $('gsm').value,
+      sheets: $('sheets').value,
+      inner: $('inner').value,
+      carton: $('carton').value,
+      freight: $('freight').value
+    }));
+  } catch (e) {}
+}
+
+function restore() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (!s || !SPEC[s.size]) return false;
+    $('tonPrice').value = s.tonPrice;
+    $('processing').value = s.processing ?? SPEC[s.size].proc;
+    procDirty = false;
+    $('gsm').value = s.gsm;
+    $('sheets').value = s.sheets;
+    $('size').value = s.size;
+    if (s.packCustom) $('packCustom').value = s.packCustom;
+    fillPackOptions(s.size, s.pack);
+    syncCustomRow();
+    // 恢复用户当时填的值（不套默认值）
+    innerDirty = true;
+    cartonDirty = true;
+    $('inner').value = s.inner;
+    $('carton').value = s.carton;
+    $('freight').value = s.freight;
+    return true;
+  } catch (e) { return false; }
+}
+
+function syncCustomRow() {
+  $('packCustomRow').classList.toggle('hidden', !isCustomPack());
+}
+
+/* -------- 事件 -------- */
+
+$('size').addEventListener('change', () => {
+  // 换纸型时按该纸型的加工费默认值；你手改过就保留手改值
+  if (!procDirty) $('processing').value = SPEC[$('size').value].proc;
+  // 换纸型时不把「自定义」带过去，回到该纸型的常用包数
+  fillPackOptions($('size').value, isCustomPack() ? null : $('pack').value);
+  syncCustomRow();
+  applyDefaults($('size').value, currentPacks());
+  calculate();
+});
+
+$('pack').addEventListener('change', () => {
+  syncCustomRow();
+  applyDefaults($('size').value, currentPacks());
+  calculate();
+  if (isCustomPack()) $('packCustom').focus();
+});
+
+// 自定义包数变化：箱价没手改过就跟着档位刷新
+$('packCustom').addEventListener('input', () => {
+  if (!cartonDirty) $('carton').value = cartonDefaultOf($('size').value, currentPacks()).toFixed(2);
+  calculate();
+});
+
+['tonPrice', 'gsm', 'sheets', 'freight'].forEach(id => {
+  $(id).addEventListener('input', calculate);
+});
+
+$('processing').addEventListener('input', () => {
+  procDirty = true;
+  calculate();
+});
+
+$('carton').addEventListener('input', () => {
+  cartonDirty = true;
+  calculate();
+});
+
+$('inner').addEventListener('input', () => {
+  innerDirty = true;
+  calculate();
+});
+
+$('reset').addEventListener('click', () => {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  $('tonPrice').value = 4900;
+  $('processing').value = SPEC.A4.proc;
+  procDirty = false;
+  $('freight').value = 0;
+  $('gsm').value = 70;
+  $('sheets').value = 500;
+  $('packCustom').value = 5;
+  $('size').value = 'A4';
+  fillPackOptions('A4', 5);
+  syncCustomRow();
+  applyDefaults('A4', 5);
+  calculate();
+});
+
+/* -------- 初始化 -------- */
+fillSizeOptions();
+if (!restore()) {
+  $('size').value = 'A4';
+  $('processing').value = SPEC.A4.proc;
+  fillPackOptions('A4', 5);
+  syncCustomRow();
+  applyDefaults('A4', 5);
+}
+calculate();
+</script>
+
+<script>
+/* ============================================================
+   双胶纸计算 + 两个面板的切换
+   ------------------------------------------------------------
+   双胶纸按「吨价 → 令重 → 令价」折算（平板令纸常规口径）：
+     令重(kg) = 克重 × 大纸面积m² × 每令张数 ÷ 1000
+     每吨令数 = 1000 ÷ 令重
+     令价     = (吨价 + 加工费) × 令重 ÷ 1000
+   加规格只改 PAPER 表，不用动计算逻辑。
+   ============================================================ */
+(function () {
+  const $ = id => document.getElementById(id);
+  const num = id => parseFloat($(id).value) || 0;
+
+  const PAPER = {
+    zheng: { name: '正度 787×1092', w: 787, h: 1092 },
+    da:    { name: '大度 889×1194', w: 889, h: 1194 }
+  };
+
+  const DEFAULTS = {
+    size: 'zheng', w: '', h: '', gsm: 70, sheets: 500,
+    tonPrice: 5800, proc: 100
+  };
+
+  const OFF_KEY = 'cpc.offset.v2';
+
+  function dims() {
+    const k = $('oSize').value;
+    if (k === 'custom') {
+      const w = num('oW'), h = num('oH');
+      return { w, h, label: (w && h) ? `自定义 ${w}×${h}` : '自定义（尺寸未填）' };
+    }
+    const p = PAPER[k] || PAPER.zheng;
+    return { w: p.w, h: p.h, label: p.name };
+  }
+
+  function syncCustomRow() {
+    $('oCustomRow').classList.toggle('hidden', $('oSize').value !== 'custom');
+    const w = num('oW'), h = num('oH');
+    $('oCustomHint').textContent = (w && h)
+      ? `面积 ${(w * h / 1e6).toFixed(4)} m²`
+      : '选自定义后必须手填宽、高两边尺寸';
+  }
+
+  function calculate() {
+    const d = dims();
+    const area = d.w * d.h / 1e6;              // m²
+    const gsm = num('oGsm');
+    const sheets = num('oSheets');
+
+    const reamKg = (gsm > 0 && area > 0 && sheets > 0) ? gsm * area * sheets / 1000 : 0;
+    const reamsPerTon = reamKg > 0 ? 1000 / reamKg : 0;
+
+    // 自定义尺寸没填全时，不硬算 0，直接提示
+    if (!reamKg) {
+      $('oResult').textContent = '—';
+      $('oPerSheet').textContent = '—';
+      $('oReamWeight').textContent = '—';
+      $('oReamsPerTon').textContent = '—';
+      $('oBreakdown').textContent = $('oSize').value === 'custom' && !(d.w && d.h)
+        ? '请先填写自定义的宽、高两边尺寸'
+        : '请填写克重、每令张数';
+      $('oAreaNote').textContent = '';
+      $('oSizeHint').textContent = '';
+      save();
+      return;
     }
 
-    function calculate() {
-      const A = parseFloat(document.getElementById('tonPrice').value) || 0;
-      const B = 100;
-      const D = parseFloat(document.getElementById('weight').value) || 0;
-      const E = parseFloat(document.getElementById('sheets').value) || 0;
-      const F = parseInt(document.getElementById('packs').value) || 0;
-      const G = parseFloat(document.getElementById('innerCost').value) || 0;
-      const H = parseFloat(document.getElementById('boxTop').value) || 0;
-      const I = parseFloat(document.getElementById('boxBottom').value) || 0;
+    const paperCost = num('oTonPrice') * reamKg / 1000;
+    const procCost  = num('oProc') * reamKg / 1000;
+    const total = paperCost + procCost;
 
-      const base = (A + B) / 452 / 70 / 500;
-      const result = base * D * E * F + G * F + H + I;
+    $('oResult').textContent = total.toFixed(2);
+    $('oPerSheet').textContent = sheets > 0 ? (total / sheets).toFixed(4) : '—';
 
-      let shipping = 0;
-      if (F === 5) {
-        shipping = 0.2825;
-      } else if (F === 8) {
-        shipping = 0.4531;
-      }
+    $('oBreakdown').textContent = '构成：纸 ' + paperCost.toFixed(2)
+      + ' + 加工 ' + procCost.toFixed(2)
+      + ' = ' + total.toFixed(2) + ' 元/令';
 
-      const tonOutput = D && E && F ? (15820000 / D / E / F) : 0;
-      const consumeOutput = tonOutput ? (1000 / tonOutput) : 0;
+    $('oReamWeight').textContent = reamKg.toFixed(2);
+    $('oReamsPerTon').textContent = reamsPerTon.toFixed(2);
+    $('oAreaNote').textContent = `${d.label} · 面积 ${area.toFixed(4)} m² · 单张 ${(gsm * area).toFixed(2)} g`;
+    $('oSizeHint').textContent = `面积 ${area.toFixed(4)} m² · 单张 ${(gsm * area).toFixed(2)} g`;
 
-      document.getElementById('result').textContent = result.toFixed(4);
-      document.getElementById('resultWithShipping').textContent = (result + shipping).toFixed(4);
-      document.getElementById('tonOutput').textContent = tonOutput.toFixed(4);
-      document.getElementById('consumeOutput').textContent = consumeOutput.toFixed(4);
-    }
+    save();
+  }
 
-    document.querySelectorAll('input, select').forEach(el => {
-      el.addEventListener('input', calculate);
-    });
+  function save() {
+    try {
+      localStorage.setItem(OFF_KEY, JSON.stringify({
+        size: $('oSize').value, w: $('oW').value, h: $('oH').value,
+        gsm: $('oGsm').value, sheets: $('oSheets').value,
+        tonPrice: $('oTonPrice').value, proc: $('oProc').value
+      }));
+    } catch (e) {}
+  }
 
-    document.getElementById('packs').addEventListener('change', (e) => {
-      const packCount = parseInt(e.target.value, 10);
-      setDefaultPackagingCosts(packCount);
+  function restore() {
+    try {
+      const s = JSON.parse(localStorage.getItem(OFF_KEY) || 'null');
+      if (!s) return false;
+      if (s.size && ['zheng', 'da', 'custom'].includes(s.size)) $('oSize').value = s.size;
+      ['w', 'h', 'gsm', 'sheets', 'tonPrice', 'proc'].forEach(k => {
+        const id = 'o' + k.charAt(0).toUpperCase() + k.slice(1);
+        if (s[k] !== undefined) $(id).value = s[k];
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* -------- 事件 -------- */
+  $('oSize').addEventListener('change', () => {
+    syncCustomRow();
+    calculate();
+    // 选自定义且尺寸空着，直接定位到宽度框，提醒必须手填
+    if ($('oSize').value === 'custom' && !num('oW')) $('oW').focus();
+  });
+  ['oW', 'oH', 'oGsm', 'oSheets', 'oTonPrice', 'oProc'].forEach(id => {
+    $(id).addEventListener('input', () => {
+      if (id === 'oW' || id === 'oH') syncCustomRow();
       calculate();
     });
+  });
 
-    // 初始化默认值和计算
-    setDefaultPackagingCosts(5);
+  $('oReset').addEventListener('click', () => {
+    try { localStorage.removeItem(OFF_KEY); } catch (e) {}
+    $('oSize').value = DEFAULTS.size;
+    $('oW').value = DEFAULTS.w;
+    $('oH').value = DEFAULTS.h;
+    $('oGsm').value = DEFAULTS.gsm;
+    $('oSheets').value = DEFAULTS.sheets;
+    $('oTonPrice').value = DEFAULTS.tonPrice;
+    $('oProc').value = DEFAULTS.proc;
+    syncCustomRow();
     calculate();
-  </script>
+  });
+
+  restore();
+  syncCustomRow();
+  calculate();
+})();
+</script>
+
+<script>
+/* ============================================================
+   收银纸计算（热敏卷纸 / 小票纸）
+   ------------------------------------------------------------
+   卷长(m)   = π × (外径² − 内径²) ÷ 4 ÷ 厚度 ÷ 1000
+   条宽(m)   = 母卷门幅(mm) ÷ 条数 ÷ 1000
+   单卷面积  = 卷长 × 条宽                        （m²）
+   单卷价    = 单卷面积 × 每平米价 + 辅料人工 + 利润（元）
+   单卷重    = 单卷面积 × 克重 ÷ 1000              （kg）
+
+   加纸种只改 RPAPER 表；加规格只改 RSPEC 表，不用动计算逻辑。
+   ============================================================ */
+(function () {
+  const $ = id => document.getElementById(id);
+  const num = id => parseFloat($(id).value) || 0;
+
+  // 原纸 → 克重 / 厚度（厚度取自实测对照表；常用原纸直接写在这里，随网页一起发布）
+  const RPAPER = {
+    cm70:   { name: '晨鸣',      gsm: 70,  thick: 0.095 },
+    jh60:   { name: '江河',      gsm: 60,  thick: 0.094 },
+    xh280:  { name: '仙鹤 280A', gsm: 0,   thick: 0.090 },
+    custom: { name: '自定义…',   gsm: 0,   thick: 0 }
+  };
+
+  // 规格预置：web 母卷门幅(mm) / strips 分切条数 / ppm 每平米价 / aux 辅料人工 / profit 利润
+  const RSPEC = {
+    '57': { od: 45, id: 25, thick: 0.095, web: 775, strips: 14, ppm: 0.62, aux: 0.09, profit: 0.01,
+            lenMode: 'auto',   manualLen: 0,     gsm: 70, paper: 'cm70' },
+    '80': { od: 76, id: 25, thick: 0.095, web: 785, strips: 10, ppm: 0.66, aux: 0.19, profit: 0,
+            lenMode: 'manual', manualLen: 43.19, gsm: 70, paper: 'cm70' }
+  };
+
+  const REC_KEY = 'cpc.receipt.v1';
+  const PAPER_KEY = 'cpc.paper.v1';   // 自己存的原纸（存本机浏览器）
+
+  let userPapers = [];
+  let lastPaperKey = 'cm70';
+  let addOpen = false;
+
+  function loadUsers() {
+    try {
+      const a = JSON.parse(localStorage.getItem(PAPER_KEY) || '[]');
+      return Array.isArray(a) ? a.filter(x => x && x.id && x.name) : [];
+    } catch (e) { return []; }
+  }
+
+  function saveUsers() {
+    try { localStorage.setItem(PAPER_KEY, JSON.stringify(userPapers)); } catch (e) {}
+  }
+
+  // 内置 + 自存，合成一张表
+  function allPapers() {
+    const m = Object.assign({}, RPAPER);
+    userPapers.forEach(u => {
+      m[u.id] = { name: u.name, gsm: u.gsm || 0, thick: u.thick || 0, user: true };
+    });
+    return m;
+  }
+
+  // 下拉里直接带出克重与厚度，选之前就能看到
+  function paperLabel(p) {
+    const bits = [p.name];
+    if (!p.user && p.gsm > 0) bits.push(p.gsm + 'g');   // 自存的名字里一般已写克重，不再重复
+    if (p.thick > 0) bits.push('厚 ' + p.thick.toFixed(3) + 'mm');
+    return bits.join(' · ');
+  }
+
+  function fillPaperOptions(sel) {
+    const m = allPapers();
+    const keys = Object.keys(m);
+    $('rPaper').innerHTML = keys
+      .map(k => `<option value="${k}">${paperLabel(m[k])}${m[k].user ? '（自存）' : ''}</option>`)
+      .join('') + '<option value="__add">＋ 新增原纸…</option>';
+    const target = keys.indexOf(sel) >= 0 ? sel : keys[0];
+    $('rPaper').value = target;
+    return target;
+  }
+
+  // 只改提示与删除按钮的显隐，不动克重/厚度（还原存档时用）
+  function syncPaperHint(key) {
+    const p = allPapers()[key];
+    const hint = $('rPaperHint');
+    const del = $('rPaperDel');
+    if (p && p.user) {
+      hint.textContent = '已存原纸（存在本浏览器）· 想改名就删掉重新存一条';
+      if (del) del.classList.remove('hidden');
+    } else {
+      hint.textContent = '换原纸自动带克重与厚度，可手改';
+      if (del) del.classList.add('hidden');
+    }
+  }
+
+  function toggleAddRow(show) {
+    addOpen = show;
+    $('rPaperAddRow').classList.toggle('hidden', !show);
+    if (show) {
+      $('rPaperName').focus();
+      updateAddHint();
+    }
+  }
+
+  function updateAddHint() {
+    const g = num('rGsm'), t = num('rThick');
+    $('rPaperAddHint').textContent = (t > 0)
+      ? `将以 克重 ${g > 0 ? g + ' g' : '—'} / 厚度 ${t.toFixed(3)} mm 存到本浏览器（换设备不通用）`
+      : '请先在下面填厚度，再点保存';
+  }
+
+  function syncLenRow() {
+    const manual = $('rLenMode').value === 'manual';
+    $('rLenRow').classList.toggle('hidden', !manual);
+    $('rOdRow').classList.toggle('hidden', manual);
+  }
+
+  function applySpec(key) {
+    const s = RSPEC[key];
+    if (!s) return;
+    $('rOd').value = s.od;
+    $('rId').value = s.id;
+    $('rThick').value = s.thick.toFixed(3);
+    $('rWeb').value = s.web;
+    $('rStrips').value = s.strips;
+    $('rPpm').value = s.ppm.toFixed(2);
+    $('rAux').value = s.aux.toFixed(2);
+    $('rProfit').value = s.profit.toFixed(2);
+    $('rLenMode').value = s.lenMode;
+    $('rLen').value = s.manualLen || 43.19;
+    $('rGsm').value = s.gsm;
+    $('rPaper').value = s.paper;
+    lastPaperKey = s.paper;
+    syncPaperHint(s.paper);
+    toggleAddRow(false);
+    syncLenRow();
+  }
+
+  function applyPaper(key) {
+    const p = allPapers()[key];
+    if (!p) return;
+    if (p.gsm > 0) $('rGsm').value = p.gsm;
+    if (p.thick > 0) $('rThick').value = p.thick.toFixed(3);
+    lastPaperKey = key;
+    syncPaperHint(key);
+  }
+
+  function calculate() {
+    const thick = num('rThick'), od = num('rOd'), id = num('rId');
+    const web = num('rWeb'), strips = num('rStrips');
+    const gsm = num('rGsm');
+    const manual = $('rLenMode').value === 'manual';
+
+    let len = 0;
+    if (manual) {
+      len = num('rLen');
+    } else if (od > id && thick > 0) {
+      len = Math.PI * (od * od - id * id) / 4 / thick / 1000;
+    }
+
+    const stripMm = strips > 0 ? web / strips : 0;
+    const area = len * stripMm / 1000;          // m²
+    const paperCost = area * num('rPpm');
+    const aux = num('rAux');
+    const profit = num('rProfit');
+    const cost = paperCost + aux + profit;
+    const qty = Math.max(1, Math.round(num('rQty')) || 1);
+
+    // 提示
+    $('rSlitHint').textContent = stripMm > 0
+      ? `条宽 ${stripMm.toFixed(2)} mm（母卷 ${web} ÷ ${strips} 条）`
+      : '请填母卷门幅与分切条数';
+    $('rPpmHint').textContent = gsm > 0
+      ? `按 ${gsm} 克折合约 ${(num('rPpm') * 1e6 / gsm).toFixed(0)} 元/吨`
+      : '填克重后可折算吨价对照';
+    $('rThickHint').textContent = len > 0
+      ? `当前卷长 ${len.toFixed(2)} m`
+      : (manual ? '按米数取值，厚度不影响结果' : '请填外径、内径、厚度');
+    $('rSizeHint').textContent = $('rSize').value === 'custom'
+      ? '自定义：门幅、条数、价格都手填'
+      : `成品 ${$('rSize').value}mm · 每条 ${stripMm.toFixed(2)} mm`;
+    $('rQtyLbl').textContent = qty;
+
+    if (!(len > 0) || !(stripMm > 0)) {
+      $('rResult').textContent = '—';
+      $('rTotal').textContent = '—';
+      $('rLenOut').textContent = '—';
+      $('rArea').textContent = '—';
+      $('rPerM').textContent = '—';
+      $('rPerSqm').textContent = '—';
+      $('rRollKg').textContent = '—';
+      $('rPerTon').textContent = '—';
+      $('rBreakdown').textContent = len > 0 ? '请填母卷门幅与分切条数' : '请填卷长参数（外径 / 内径 / 厚度）或直接填米数';
+      save();
+      return;
+    }
+
+    $('rResult').textContent = cost.toFixed(2);
+    $('rTotal').textContent = (cost * qty).toFixed(2);
+    $('rLenOut').textContent = len.toFixed(2);
+    $('rArea').textContent = area.toFixed(4);
+    $('rPerM').textContent = (cost / len).toFixed(3);
+    $('rPerSqm').textContent = area > 0 ? (cost / area).toFixed(4) : '—';
+
+    const rollKg = area * gsm / 1000;
+    $('rRollKg').textContent = rollKg > 0 ? rollKg.toFixed(3) : '—';
+    $('rPerTon').textContent = rollKg > 0 ? (1000 / rollKg).toFixed(0) : '—';
+
+    $('rBreakdown').textContent = '构成：纸 ' + paperCost.toFixed(2)
+      + ' + 辅料人工 ' + aux.toFixed(2)
+      + ' + 利润 ' + profit.toFixed(2)
+      + ' = ' + cost.toFixed(2) + ' 元/卷';
+
+    if (addOpen) updateAddHint();
+    save();
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(REC_KEY, JSON.stringify({
+        size: $('rSize').value, paper: $('rPaper').value,
+        gsm: $('rGsm').value, thick: $('rThick').value,
+        lenMode: $('rLenMode').value, len: $('rLen').value,
+        od: $('rOd').value, id: $('rId').value,
+        web: $('rWeb').value, strips: $('rStrips').value,
+        ppm: $('rPpm').value, aux: $('rAux').value,
+        profit: $('rProfit').value, qty: $('rQty').value
+      }));
+    } catch (e) {}
+  }
+
+  function restore() {
+    try {
+      const s = JSON.parse(localStorage.getItem(REC_KEY) || 'null');
+      if (!s) return false;
+      const map = {
+        size: 'rSize', paper: 'rPaper', gsm: 'rGsm', thick: 'rThick',
+        lenMode: 'rLenMode', len: 'rLen', od: 'rOd', id: 'rId',
+        web: 'rWeb', strips: 'rStrips', ppm: 'rPpm', aux: 'rAux',
+        profit: 'rProfit', qty: 'rQty'
+      };
+      Object.keys(map).forEach(k => {
+        if (s[k] !== undefined && s[k] !== '') $(map[k]).value = s[k];
+      });
+      // 存的原纸可能已被删，回落第一条
+      let pk = $('rPaper').value;
+      if (!pk || pk === '__add' || !allPapers()[pk]) pk = fillPaperOptions('cm70');
+      $('rPaper').value = pk;
+      lastPaperKey = pk;
+      syncPaperHint(pk);
+      toggleAddRow(false);
+      syncLenRow();
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* -------- 事件 -------- */
+  $('rSize').addEventListener('change', () => {
+    const k = $('rSize').value;
+    if (k !== 'custom') applySpec(k);
+    calculate();
+  });
+
+  $('rPaper').addEventListener('change', () => {
+    const k = $('rPaper').value;
+    if (k === '__add') {
+      // 先把下拉还原到刚才选的那条，再展开新增行
+      $('rPaper').value = lastPaperKey;
+      $('rPaperName').value = '';
+      toggleAddRow(true);
+      return;
+    }
+    toggleAddRow(false);
+    applyPaper(k);
+    calculate();
+  });
+
+  // 存为新原纸：用当前填的克重 + 厚度
+  $('rPaperSave').addEventListener('click', () => {
+    const name = ($('rPaperName').value || '').trim();
+    const gsm = num('rGsm');
+    const thick = num('rThick');
+    if (!name) {
+      $('rPaperAddHint').textContent = '请先给这个原纸起个名字';
+      $('rPaperName').focus();
+      return;
+    }
+    if (!(thick > 0)) {
+      $('rPaperAddHint').textContent = '请先填厚度（卷长要用），再保存';
+      return;
+    }
+    const id = 'u' + Date.now();
+    userPapers.push({ id, name, gsm, thick });
+    saveUsers();
+    toggleAddRow(false);
+    lastPaperKey = fillPaperOptions(id);
+    syncPaperHint(lastPaperKey);
+    calculate();
+  });
+
+  // 删除当前这条自存原纸
+  $('rPaperDel').addEventListener('click', () => {
+    const key = $('rPaper').value;
+    const p = allPapers()[key];
+    if (!p || !p.user) return;
+    if (!confirm('删除原纸「' + p.name + '」？')) return;
+    userPapers = userPapers.filter(u => u.id !== key);
+    saveUsers();
+    applyPaper(fillPaperOptions('cm70'));
+    calculate();
+  });
+
+  $('rLenMode').addEventListener('change', () => {
+    syncLenRow();
+    calculate();
+    if ($('rLenMode').value === 'manual' && !num('rLen')) $('rLen').focus();
+  });
+
+  ['rGsm', 'rThick', 'rOd', 'rId', 'rWeb', 'rStrips',
+   'rPpm', 'rAux', 'rProfit', 'rQty', 'rLen'].forEach(id => {
+    $(id).addEventListener('input', calculate);
+  });
+
+  $('rReset').addEventListener('click', () => {
+    try { localStorage.removeItem(REC_KEY); } catch (e) {}
+    $('rSize').value = '57';
+    applySpec('57');
+    $('rQty').value = 1;
+    calculate();
+  });
+
+  /* -------- 初始化 -------- */
+  userPapers = loadUsers();
+  fillPaperOptions();
+  if (!restore()) {
+    $('rSize').value = '57';
+    applySpec('57');
+  }
+  syncLenRow();
+  calculate();
+})();
+</script>
+
+<script>
+/* ============================================================
+   三个面板的切换：复印纸 / 双胶纸 / 收银纸
+   ============================================================ */
+(function () {
+  const $ = id => document.getElementById(id);
+  const MODE_KEY = 'cpc.mode';
+  const PANELS = ['copy', 'offset', 'receipt'];
+  const TITLES = {
+    copy:    { title: '复印纸加工自动计算', sub: '静电原分切 · 成品单价核算' },
+    offset:  { title: '双胶纸计算',         sub: '平板令纸 · 令价核算' },
+    receipt: { title: '收银纸计算',         sub: '热敏卷纸 · 分切单价核算' }
+  };
+
+  let curMode = 'copy';
+
+  function setMode(mode) {
+    if (PANELS.indexOf(mode) < 0) mode = 'copy';
+    curMode = mode;
+    PANELS.forEach(m => $('panel-' + m).classList.toggle('hidden', m !== mode));
+    document.querySelectorAll('#tabs button').forEach(b => {
+      b.classList.toggle('on', b.dataset.mode === mode);
+    });
+    $('pageTitle').textContent = TITLES[mode].title;
+    $('pageSub').textContent = TITLES[mode].sub;
+    document.title = TITLES[mode].title;
+    try { localStorage.setItem(MODE_KEY, mode); } catch (e) {}
+  }
+
+  document.querySelectorAll('#tabs button').forEach(b => {
+    b.addEventListener('click', () => setMode(b.dataset.mode));
+  });
+
+  try { setMode(localStorage.getItem(MODE_KEY) || 'copy'); } catch (e) { setMode('copy'); }
+
+  /* -------- 手机底部常驻结果条：滚到哪都能看到当前参数和价格 -------- */
+  function lbVal(id) {
+    const el = document.getElementById(id);
+    return el ? (el.value || el.textContent || '') : '';
+  }
+  function lbText(id) {
+    const el = document.getElementById(id);
+    if (!el) return '';
+    if (el.tagName === 'SELECT' && el.selectedOptions && el.selectedOptions[0]) {
+      return el.selectedOptions[0].text.replace(/…/g, '');
+    }
+    return el.value || el.textContent || '';
+  }
+  function lbUpdate() {
+    let sum = '', price = '';
+    try {
+      if (curMode === 'offset') {
+        sum = [lbText('oSize'), lbVal('oGsm') + 'g', lbVal('oSheets') + '张/令']
+          .filter(Boolean).join(' · ');
+        price = lbVal('oResult') + ' 元/令';
+      } else if (curMode === 'receipt') {
+        sum = [lbText('rSize'), lbVal('rStrips') + '条', lbVal('rGsm') + 'g', lbVal('rQty') + '卷']
+          .filter(Boolean).join(' · ');
+        price = lbVal('rResult') + ' 元/卷';
+      } else {
+        sum = [lbText('size'), lbVal('pack') + '包', lbVal('sheets') + '张', lbVal('gsm') + 'g']
+          .filter(Boolean).join(' · ');
+        price = lbVal('result') + ' ' + (lbVal('unit1') || '元/包');
+      }
+    } catch (e) {}
+    $('lbSum').textContent = sum;
+    $('lbPrice').textContent = price;
+  }
+  lbUpdate();
+  setInterval(lbUpdate, 400);
+})();
+</script>
 </body>
 </html>
