@@ -2,7 +2,7 @@
 <html lang="zh" data-page-node-id="7C2Pp2PeLK0ilbe5DI7Y7k">
 <head data-page-node-id="O6J8Ywv6Lq35glCKjVjgTb">
 <meta charset="UTF-8" data-page-node-id="2c2TA0egXBKcVajJND23p9" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="dstTaGd3gCuzCUwadQrjIU" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" data-page-node-id="dstTaGd3gCuzCUwadQrjIU" />
 <title>复印纸加工自动计算</title>
 <style>
   :root {
@@ -187,25 +187,12 @@
   }
   .del-btn:active { background: #f8e3df; }
 
-  /* -------- 手机端：底部常驻结果条 + 版面压缩 -------- */
-  .livebar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: rgba(255,255,255,.96);
-    border-top: 1px solid var(--line);
-    box-shadow: 0 -3px 12px rgba(0,0,0,.07);
-    padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
-    z-index: 40;
-  }
+  /* 电脑端报价按钮留在工具栏，手机端跟随底部价格。 */
+  .livebar { display: contents; }
+  .lb-details { display: none; min-width: 0; }
   .lb-sum {
-    font-size: 11px;
-    color: var(--muted);
+    font-size: 12px;
+    color: #546b63;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -215,43 +202,150 @@
     font-size: 17px;
     font-weight: 700;
     color: var(--main);
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
   }
 
   @media (max-width: 480px) {
-    body { padding: 10px 12px 76px; }
+    html { scroll-padding: 12px 0 calc(88px + env(safe-area-inset-bottom)); }
+    body { padding: 10px 12px calc(84px + env(safe-area-inset-bottom)); }
     h2 { font-size: 17px; margin: 2px 0 2px; }
     .sub-title { margin-bottom: 10px; }
     .tabs { margin-bottom: 10px; padding: 2px; }
-    .tabs button { padding: 6px 0; font-size: 12px; }
+    .tabs button { padding: 6px 0; font-size: 14px; min-height: 42px; }
     fieldset { padding: 7px 0 2px; }
     label { margin-top: 6px; }
-    label > span.name { font-size: 13px; padding-top: 6px; padding-right: 8px; width: 38%; }
+    label > span.name { font-size: 14px; padding-top: 11px; padding-right: 8px; width: 38%; }
     label > div { min-width: 0; }              /* 允许 flex 收缩，防长文字把行撑出屏幕 */
     label > div > div { min-width: 0; }
-    input, select { min-width: 0; padding: 5px 7px; font-size: 14px; border-radius: 6px; }
+    input, select { min-width: 0; min-height: 42px; padding: 7px 8px; font-size: 16px; border-radius: 8px; }
+    input:focus, select:focus { box-shadow: 0 0 0 2px #0f6e5620; }
     label > div > div > input,
     label > div > div > select { flex: 1 1 0; width: auto; }   /* 同行多框（外径/内径、门幅÷条数）平分宽度 */
-    .hint { font-size: 10px; margin-top: 1px; line-height: 1.3; }
+    .hint { font-size: 12px; color: #61726c; margin-top: 3px; line-height: 1.4; }
     .result-box { margin-top: 12px; }
     .row-main { padding: 9px 11px; }
     .row-main .val { font-size: 19px; }
     .metrics { padding: 8px 11px; font-size: 12px; line-height: 1.5; }
-    .metrics .tiny, .row-main .tiny { font-size: 10px; line-height: 1.4; word-break: break-all; }
+    .metrics .tiny, .row-main .tiny { font-size: 12px; line-height: 1.4; color: #61726c; overflow-wrap: anywhere; }
     .foot { display: none; }        /* 长说明手机上收起，电脑端不受影响 */
-    .reset { margin-top: 10px; }
-    .livebar { display: flex; }     /* 手机上常驻显示结果，滚到哪都能看见 */
+    .reset { margin-top: 12px; min-height: 42px; font-size: 13px; color: #546b63; }
+    .livebar {
+      display: flex; position: fixed; inset: auto 0 0; z-index: 40;
+      align-items: center; justify-content: space-between; gap: 10px;
+      background: #fff; border-top: 1px solid #dde8e3;
+      box-shadow: 0 -4px 16px #1335290d;
+      padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+    }
+    .lb-details { display: grid; gap: 2px; }
+  }
+  /* A 版：计算、对照和报价共用当前规格。 */
+  .tools, .actions, .tool-title, .setting-top {
+    display:flex; align-items:center; gap:9px; justify-content:space-between;
+  }
+  .tools { margin:0 0 16px; }
+  .action {
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    border-radius:9px; background:white; border:1px solid #c9dfd7;
+    color:var(--main); line-height:1.3; font-family:inherit;
+    font-size:13px; font-weight:600; cursor:pointer; padding:9px 10px;
+    min-height:39px; box-sizing:border-box; text-decoration:none;
+  }
+  .action svg { width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:1.8; }
+  .tools .action, .actions .action { flex:1; }
+  .action.primary { background:var(--main); color:white; border-color:var(--main); }
+  .action:disabled { opacity:.46; cursor:default; }
+  .action:not(:disabled):active { transform:translateY(1px); }
+  .action:focus-visible, summary:focus-visible { outline:2px solid #168469; outline-offset:2px; }
+  .sub-title { margin-bottom:12px; }
+  .tools .settings-link { flex:0 0 auto; color:#42554e; background:#f5f7f6; border-color:#e5ebe8; }
+  .sheet { width:min(510px,calc(100vw - 24px)); border:0; padding:0; box-sizing:border-box;
+    border-radius:18px; color:#20312c; max-height:90vh; max-height:90dvh; box-shadow:0 18px 70px #10291e33; }
+  .sheet::backdrop { background:rgba(10,30,24,.45); }
+  .tool-title { position:sticky; top:0; background:white; border-bottom:1px solid #edf0ef; padding:14px 17px; z-index:1; }
+  .tool-title h2, .setting-top h2 { font-size:17px; margin:0; }
+  .close-btn { border:none; padding:0; cursor:pointer; background:#f2f5f4; border-radius:50%; font:22px/30px sans-serif; width:30px; color:#43554f; }
+  .sheet-body { padding:14px 17px 18px; }
+  .context { font-size:13px; color:#265b4b; line-height:1.65; background:#eff7f3; border-radius:10px; padding:11px 12px; margin:0 0 13px; }
+  .note, .note a { font-size:12px; line-height:1.65; color:#60716c; }
+  .note { margin:8px 0; }
+  .warning { color:#9c471b; font-size:13px; line-height:1.55; }
+  .stepper { display:flex; gap:8px; align-items:center; font-size:13px; margin:0 0 12px; }
+  .stepper input { flex:1; width:0; max-width:120px; }
+  .stepper .action { margin-left:auto; min-height:32px; padding:5px 10px; }
+  .scenario { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:13px; }
+  .scenario th,.scenario td { padding:9px 4px; text-align:right; border-bottom:1px solid #edf0ee; }
+  .scenario th { font-size:12px; color:#60716c; font-weight:500; }
+  .scenario th:first-child,.scenario td:first-child { text-align:left; }
+  .scenario .base { background:var(--main-soft); font-weight:700; color:var(--main); }
+  .up { color:#af432e; } .down { color:#08704d; }
+  .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .grid label, .field { display:block; min-width:0; margin:0; color:#445750; font-size:13px; line-height:1.6; }
+  .grid input,.grid select,.field input,.field select { margin-top:4px; min-height:38px; }
+  .span-all { grid-column:1/-1; }
+  .preview { border:1px solid #d6e7e1; border-radius:11px; color:#1e362e; white-space:pre-wrap; overflow-wrap:anywhere;
+    padding:13px; background:#f6faf8; font:inherit; font-size:14px; line-height:1.8; min-height:88px; user-select:text; margin:8px 0 0; }
+  .actions { margin-top:14px; }
+  .setting-top { padding:8px 0 16px; border-bottom:1px solid var(--line); }
+  .setting-top .action { font-weight:500; }
+  .setting-top small { color:var(--muted); font-size:12px; min-width:58px; text-align:right; }
+  .setting-group { margin:15px 0; border:1px solid #dfe7e3; border-radius:13px; padding:0 14px; }
+  .setting-group summary { font-size:15px; padding:15px 0; cursor:pointer; font-weight:600; color:#244d40; }
+  .setting-group .grid { padding-bottom:15px; }
+  .setting-group .note { margin:0 0 12px; }
+  .setting-footer { background:#fff; position:sticky; bottom:0; padding:12px 0 calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); }
+  .setting-footer .actions { margin:0; }
+  .setting-footer .primary { flex:1.6; }
+  #settingsPage { padding-bottom:8px; }
+  .setting-mode { padding-bottom:0; }
+  #notice { position:fixed; top:14px; left:50%; transform:translateX(-50%); border-radius:9px;
+    background:#164c3c; color:#fff; font-size:13px; padding:11px 16px; z-index:50; width:max-content; max-width:80vw; }
+  .scenario-wrap { overflow-x:auto; }
+  @media(max-width:480px){
+    .tools { margin-bottom:12px; }
+    .tools .settings-link { flex:1; }
+    .action, .stepper .action { min-height:44px; font-size:14px; }
+    .livebar .action { flex:none; padding:10px 14px; }
+    .grid { gap:10px; }
+    .grid input,.grid select { min-height:42px; }
+    html:has(.sheet[open]) { overflow:hidden; }
+    .sheet {
+      width:100%; max-width:none; max-height:96dvh; margin:auto auto 0;
+      border-radius:18px 18px 0 0; overscroll-behavior:contain;
+      scroll-padding:60px 0 calc(84px + env(safe-area-inset-bottom));
+    }
+    .tool-title { padding:6px 12px 6px 16px; }
+    .close-btn { width:44px; height:44px; background:transparent; font-size:26px; }
+    .sheet-body { padding:12px 14px calc(12px + env(safe-area-inset-bottom)); }
+    .context { padding:8px 10px; margin-bottom:10px; overflow-wrap:anywhere; }
+    .scenario th,.scenario td { padding:9px 3px; white-space:nowrap; }
+    #quoteDialog .sheet-body { padding-bottom:0; }
+    .quote-footer {
+      position:sticky; bottom:0; background:white; margin:0 -14px;
+      padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+      border-top:1px solid #e5eee9;
+    }
+    .quote-footer .actions { margin:0; }
+    #copyStatus { margin:0; color:var(--main); }
+    #copyStatus:not(:empty) { margin-bottom:6px; }
+    .preview { line-height:1.6; padding:10px; margin-bottom:12px; min-height:48px; }
+    .setting-top { position:sticky; top:0; background:white; z-index:1; padding:6px 0; }
+    .setting-group { margin:10px 0; }
+    .setting-footer { z-index:1; }
+    .setting-mode input { scroll-margin-top:56px; }
+  }
+  @media(max-width:360px){
+    .scenario { font-size:12px; }
+    .scenario th,.scenario td { padding-inline:2px; }
+    .livebar .action { padding-inline:10px; }
+    .row-main .lbl { font-size:13px; }
+    .row-main .val { font-size:17px; }
   }
 </style>
 </head>
 <body data-page-node-id="xo5dKKLpduH7ZdTy9KbC6z">
 
-<div class="livebar" id="livebar">
-  <span class="lb-sum" id="lbSum"></span>
-  <span class="lb-price" id="lbPrice"></span>
-</div>
-
+<main id="calculator">
 <div class="head" data-page-node-id="dBsZyJ8wY1BSfhjEFmn0Cc">
   <h2 id="pageTitle">复印纸加工自动计算</h2>
 </div>
@@ -261,6 +355,24 @@
   <button data-mode="copy" class="on">复印纸</button>
   <button data-mode="offset">双胶纸</button>
   <button data-mode="receipt">收银纸</button>
+</div>
+
+<div class="tools">
+  <button type="button" class="action" id="openCompare">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 15l5-6 4 3 6-7m-6 0h6v6"/></svg>涨跌对照表
+  </button>
+  <div class="livebar" id="livebar">
+    <div class="lb-details">
+      <span class="lb-sum" id="lbSum"></span>
+      <span class="lb-price" id="lbPrice"></span>
+    </div>
+    <button type="button" class="action primary" id="openQuote">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 0 1-2-5.5C2 6.8 6.4 3 12 3s10 3.8 10 8.5S17.6 20 12 20a12 12 0 0 1-4-.7L3 21zM7 10h10m-10 4h7"/></svg>微信报价
+    </button>
+  </div>
+  <a class="action settings-link" href="#settings" id="settingsLink">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></svg>参数设置
+  </a>
 </div>
 
 <div id="panel-copy">
@@ -332,6 +444,14 @@
     </div>
   </label>
 
+  <label id="cartonKgRow" class="hidden">
+    <span class="name">箱重（kg/箱）：</span>
+    <div>
+      <input type="number" id="cartonKg" min="0" step="0.01" inputmode="decimal" />
+      <div class="hint" id="cartonKgHint"></div>
+    </div>
+  </label>
+
   <label data-page-node-id="KgZb7OMHePsvpz9QAvEnAv">
     <span class="name" data-page-node-id="aNkDA1oeThClFq0zCbXPSy">运费（元/箱）：</span>
     <div data-page-node-id="yjXPtd8BO9CrS1bTDVaDEu">
@@ -360,9 +480,9 @@
 </div>
 
 <div class="foot" data-page-node-id="mW5iWSrxXg9yhuAxc9AkGD">
-  加工费单独计，换纸型自动带默认（A4/A3 130、A5 300、K型 200 元/吨），可手改；运费默认 0，按实际填。<br  data-page-node-id="HeyuIz9pavXvP871IrJfkk"/>
+  换纸型时按参数设置带入加工费、张数和包装，均可临时修改；运费默认 0，按实际填。<br  data-page-node-id="HeyuIz9pavXvP871IrJfkk"/>
   纸箱按箱价计，1 包也可填（不带箱就填 0）；箱价大于 0 时单价按「元/箱」显示。<br  data-page-node-id="6unTKlXwaydJ82E94CQGw7"/>
-  A4/A3 为滚刀切，按 452 包/吨结算口径；A5·8K·16K 为平刀切，按大纸令（每令 500 张 × 开数）计算，含切边损耗。
+  A4/A3 为滚刀切，按 452 包/吨结算口径；A5·B4·B5·8K·16K 为平刀切，按大纸令（每令 500 张 × 开数）计算，含切边损耗。
 </div>
 
 <button class="reset" id="reset" data-page-node-id="mbJUz0gISuTyb15J8ephsu">恢复默认值</button>
@@ -441,7 +561,7 @@
 
 <div class="foot">
   令重 = 克重 × 大纸面积 × 每令张数 ÷ 1000；令价 =（吨价 + 加工费）× 令重 ÷ 1000。<br />
-  加工费默认 100 元/吨，可手改。<br />
+  加工费可在参数设置中修改默认值。<br />
   要按开数分切成小规格（如 A4）报价，切到「复印纸」那套算。
 </div>
 
@@ -598,13 +718,68 @@
 <div class="foot">
   卷长 = π ×（外径² − 内径²）÷ 4 ÷ 厚度；条宽 = 母卷门幅 ÷ 条数。<br />
   单卷价 = 卷长 × 条宽 × 每平米价 + 辅料人工 + 利润（辅料人工、利润都按「卷」计）。<br />
-  57 预置：45/25/0.095，775 ÷ 14 条，0.62 元/m²，辅料 0.09，利润 0.01；<br />
-  80 预置：门幅 785 ÷ 10 条，0.66 元/m²，辅料 0.19，利润 0，卷长按 43.19 m 直接填。
+  57 预置：45/25/0.095，775 ÷ 14 条；80 预置：785 ÷ 10 条，按 43.19 m 直接填。常用价格可在参数设置中修改。
 </div>
 
 <button class="reset" id="rReset">恢复默认值</button>
 
 </div><!-- /panel-receipt -->
+</main>
+
+<main id="settingsPage" class="hidden">
+  <div class="setting-top">
+    <a class="action" href="#calculator" id="settingsBack">‹ 返回</a>
+    <h2>参数设置</h2><small>本机保存</small>
+  </div>
+  <p class="note">这里设置常用默认值。临时报价请在计算页修改，不会覆盖这里的设置。</p>
+  <form id="settingsForm" novalidate>
+    <div id="settingsFields"></div>
+    <div class="setting-footer">
+      <div id="settingError" role="alert" class="warning"></div>
+      <div class="actions">
+        <button type="button" class="action" id="factory">恢复出厂值</button>
+        <button class="action primary" type="submit">保存并返回</button>
+      </div>
+    </div>
+  </form>
+</main>
+
+<dialog id="compareDialog" class="sheet" aria-labelledby="compareTitle">
+  <div class="tool-title"><h2 id="compareTitle">原纸涨跌价对照表</h2><button type="button" class="close-btn" aria-label="关闭" data-close>×</button></div>
+  <div class="sheet-body">
+    <div class="context" id="compareSummary"></div>
+    <div class="stepper">
+      <span>每档</span><input aria-label="每档涨跌金额" id="compareStep" type="number" min="1" step="1" inputmode="numeric"><span>元/吨</span>
+      <button id="stepDefault" type="button" class="action">用默认值</button>
+    </div>
+    <div class="warning" role="alert" id="compareError"></div>
+    <div class="scenario-wrap"><table class="scenario" id="compareTable"><thead></thead><tbody></tbody></table></div>
+    <p class="note" id="compareNote"></p>
+  </div>
+</dialog>
+
+<dialog id="quoteDialog" class="sheet" aria-labelledby="quoteTitle">
+  <div class="tool-title"><h2 id="quoteTitle">微信报价</h2><button type="button" class="close-btn" aria-label="关闭" data-close>×</button></div>
+  <div class="sheet-body">
+    <div class="context" id="quoteSummary"></div>
+    <div class="grid">
+      <label id="sellSheetsField"><span id="sellSheetsLabel">每包张数</span><input type="number" id="sellSheets" min="1" step="1" inputmode="numeric" autocomplete="off" required></label>
+      <label id="sellGsmField">克重（g/m²）<input type="number" id="sellGsm" min="0" step="any" inputmode="decimal" autocomplete="off"></label>
+      <label><span id="priceLabel">对外售价</span><input type="number" id="sellPrice" placeholder="手填最终售价" step="0.01" min="0.01" inputmode="decimal" autocomplete="off"></label>
+      <label><span id="qtyLabel">数量</span><input type="number" id="sellQty" placeholder="可不填" step="1" min="1" inputmode="numeric"></label>
+      <label>税费<select id="sellTax"><option value="">不注明</option><option>含税</option><option>不含税</option></select></label>
+      <label>运费<select id="sellShipping"><option value="">不注明</option><option>含运费</option><option>不含运费</option><option>自提</option></select></label>
+      <label class="span-all">备注（选填）<input type="text" maxlength="150" id="sellRemark" placeholder="例如：报价当天有效"></label>
+    </div>
+    <p class="note">规格修改仅用于本次报价，不影响成本核算。税费、运费只作说明，不另加价。</p>
+    <div class="preview" id="quotePreview" tabindex="0" aria-live="polite"></div>
+    <div class="quote-footer">
+      <div id="copyStatus" role="status" class="note"></div>
+      <div class="actions"><button type="button" class="action primary" id="copyQuote" disabled>复制微信报价</button></div>
+    </div>
+  </div>
+</dialog>
+<div id="notice" role="status" class="hidden"></div>
 
 <script>
 /* ============================================================
@@ -618,7 +793,7 @@
       coef                面积系数，相对 A4 的倍数：A4=1  A3=2
       每吨包数 = 452 ÷ coef × (70/克重) × (500/张数)
 
-   ② mode:'sheet' 平刀切（A5、8K、16K）—— 按大纸令算，切边浪费自动体现
+   ② mode:'sheet' 平刀切（A5、B4、B5、8K、16K）—— 按大纸令算，切边浪费自动体现
       pw / ph             大纸尺寸（mm），如 A5 用 846×1194，K型用 787×1092
       cut                 一张大纸开几个成品（开数）
       每令 500 张大纸，每吨包数 =
@@ -627,7 +802,7 @@
    其他：
    area               成品单张面积（m²），只用于算实际重量
    inner              内包默认值（元/包），按纸型不同，可手改
-   proc               加工费默认值（元/吨）：A4/A3=130  A5=300  K型=200，可手改
+   proc               加工费默认值（元/吨）：A4/A3=130  A5/B4/B5=300  K型=200，可手改
    packs / def        预设包装数量 / 默认包数（另有「自定义」可选）
    CARTON             纸箱默认价（元/箱），规格-包数 对应；没列到的一律 0，手填
    CARTON_WEIGHT      纸箱毛重（kg），只用于「实际重量」
@@ -642,6 +817,9 @@ const SPEC = {
   A4:  { name: 'A4',  dim: '210×297', mode: 'roll',  coef: 1,   area: 0.06237, inner: 0.22, proc: 130, def: 5,  packs: [1, 5, 8] },
   A3:  { name: 'A3',  dim: '297×420', mode: 'roll',  coef: 2,   area: 0.12474, inner: 0.44, proc: 130, def: 4,  packs: [1, 4] },
   A5:  { name: 'A5',  dim: '148×210', mode: 'sheet', pw: 846, ph: 1194, cut: 32, area: 0.03108, inner: 0.18, proc: 300, def: 10, packs: [1, 10] },
+  // 787×1092：B4 排 3×3、B5 排 3×6。内包和箱重暂参照 8K、16K。
+  B4:  { name: 'B4',  dim: '257×364', mode: 'sheet', pw: 787, ph: 1092, cut: 9,  area: 0.093548, inner: 0.40, proc: 300, def: 4, packs: [1, 4], est: true },
+  B5:  { name: 'B5',  dim: '182×257', mode: 'sheet', pw: 787, ph: 1092, cut: 18, area: 0.046774, inner: 0.20, proc: 300, def: 8, packs: [1, 8], est: true },
   '8K':  { name: '8K',  dim: '270×390', mode: 'sheet', pw: 787, ph: 1092, cut: 8,  area: 0.10530, inner: 0.40, proc: 200, def: 4, packs: [1, 4] },
   '16K': { name: '16K', dim: '195×270', mode: 'sheet', pw: 787, ph: 1092, cut: 16, area: 0.05265, inner: 0.20, proc: 200, def: 8, packs: [1, 8] }
 };
@@ -652,6 +830,8 @@ const CARTON = {
   'A4-8':  2.20,
   'A3-4':  2.20,
   'A5-10': 1.50,
+  'B4-4':  2.50,
+  'B5-8':  2.50,
   '8K-4':  2.20,
   '16K-8': 2.20
 };
@@ -662,6 +842,8 @@ const CARTON_WEIGHT = {
   'A4-8':  0.6,
   'A3-4':  0.6,
   'A5-10': 0.4,
+  'B4-4':  0.6,
+  'B5-8':  0.6,
   '8K-4':  0.6,
   '16K-8': 0.6
 };
@@ -673,11 +855,41 @@ const INNER_RATIO = {
   100: 0.5
 };
 
-const STORAGE_KEY = 'cpc.state.v8';
+// A 版与普通版分开保存。参数设置只修改默认值，不保存对外售价。
+const STORAGE_KEY = 'cpc.A.copy.1';
+const SETTINGS_KEY = 'cpc.A.defaults.1';
+const fields = [];
+const common = { step: 50, price: 4900, gsm: 70, sheets: 500 };
+const snapshots = {};
+let savedDefaults = {};
+try { savedDefaults = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch (e) {}
+
+function register(group, key, label, target, prop, min = 0, step = 0.01, choices = null) {
+  const factory = target[prop];
+  const valid = value => Number.isFinite(value) && value >= min && value <= 1e7
+    && (choices ? choices.includes(value) : Math.abs(value / step - Math.round(value / step)) < 0.000001);
+  if (valid(savedDefaults[key])) target[prop] = savedDefaults[key];
+  fields.push({ group, key, label, target, prop, min, step, choices, factory, valid });
+}
+register('对照表', 'step', '每档涨跌（元/吨）', common, 'step', 1, 1);
+register('复印纸 · 通用', 'price', '吨价（元/吨）', common, 'price', 0.01);
+register('复印纸 · 通用', 'gsm', '克重（g/m²）', common, 'gsm', 0.01);
+register('复印纸 · 通用', 'sheets', '每包张数', common, 'sheets', 1, 1);
+for (const [k,s] of Object.entries(SPEC)) {
+  const group = `复印纸 · ${k}（${s.dim}）`;
+  register(group, k+'.proc', '加工费（元/吨）', s, 'proc');
+  register(group, k+'.inner', '整包内包（元/包）', s, 'inner');
+  register(group, k+'.def', '默认包数', s, 'def', 1, 1, s.packs);
+  for (const packs of s.packs.filter(q => q > 1)) {
+    const id = k+'-'+packs;
+    register(group, id+'.carton', packs+' 包箱价（元）', CARTON, id);
+    register(group, id+'.kg', packs+' 包箱重（kg）', CARTON_WEIGHT, id, 0, 0.001);
+  }
+}
 
 let innerDirty = false;   // 手改过内包价，停止跟随张数
 let cartonDirty = false;  // 手改过箱价，自定义包数变动时不再覆盖
-let procDirty = false;    // 手改过加工费，换纸型时不再套新默认值
+let procDirty = false;    // 仅用来区分当前 B 型的手填加工费和旧版默认值
 
 /* ---------------- 以上是配置，以下不用改 ---------------- */
 
@@ -708,6 +920,8 @@ function currentPacks() {
 }
 
 function isCustomPack() { return $('pack').value === 'custom'; }
+
+function isBSize(sizeKey) { return sizeKey === 'B4' || sizeKey === 'B5'; }
 
 function cartonDefaultOf(sizeKey, packs) {
   return CARTON[sizeKey + '-' + packs] ?? 0;
@@ -749,7 +963,7 @@ function fillPackOptions(sizeKey, keepPack) {
     .join('') + '<option value="custom">自定义…</option>';
 
   const keep = String(keepPack ?? '');
-  const target = preset.map(String).includes(keep) ? keep : String(SPEC[sizeKey].def);
+  const target = keep === 'custom' || preset.map(String).includes(keep) ? keep : String(SPEC[sizeKey].def);
   $('pack').value = target;
   return target;
 }
@@ -758,6 +972,7 @@ function fillPackOptions(sizeKey, keepPack) {
 function applyDefaults(sizeKey, packs) {
   innerDirty = false;
   cartonDirty = false;
+  $('cartonKg').value = '';
   $('inner').value = innerDefault(sizeKey).toFixed(2);
   $('carton').value = cartonDefaultOf(sizeKey, packs).toFixed(2);
 }
@@ -771,8 +986,8 @@ function updateHints(sizeKey, packs, hasBox) {
 
   $('innerHint').textContent = (ratio === 1
     ? `${s.name} · ${sheets || '—'} 张按整包价 ${s.inner}`
-    : `${s.name} · ${sheets || '—'} 张按 ${ratio} 折 ${(s.inner * ratio).toFixed(2)}（整包 ${s.inner}）`)
-    + (s.est ? ' · 值为估值，请核对' : '');
+    : `${s.name} · ${sheets || '—'} 张按 ${ratio * 10} 折 ${(s.inner * ratio).toFixed(2)}（整包 ${s.inner}）`)
+    + (s.est ? ' · 估值，可修改' : '');
 
   const def = cartonDefaultOf(sizeKey, packs);
   $('cartonHint').textContent = def > 0
@@ -783,14 +998,15 @@ function updateHints(sizeKey, packs, hasBox) {
 
   $('freightHint').textContent = '默认 0，按实际运费填';
 
-  $('procHint').textContent = `与吨价相加后折算 · ${s.name} 默认 ${s.proc} 元/吨`;
+  $('procHint').textContent = `与吨价相加后折算 · ${s.name} 默认 ${s.proc} 元/吨`
+    + (isBSize(sizeKey) ? '，可改' : '');
 
   const way = s.mode === 'roll'
     ? `滚刀 · 452 口径`
     : `平刀 · 大纸 ${s.pw}×${s.ph} · ${s.cut} 开 · 利用率 ${(s.cut * s.area / (s.pw * s.ph / 1e6) * 100).toFixed(2)}%`;
   $('packHint').textContent = (isCustomPack() ? `自定义 ${packs} 包` : `${packs} 包`)
     + ` · ${way} · 每吨 ${tpText}`
-    + (hasBox ? ' · 按箱算' : ' · 按包算');
+    + (hasBox ? ' · 按箱算' : packs > 1 ? ` · ${packs} 包合计` : ' · 按包算');
 }
 
 function calculate() {
@@ -806,10 +1022,21 @@ function calculate() {
   const innerCost = num('inner') * packs;
   const cartonCost = num('carton');          // 填了就计，0 就是不带箱
   const hasBox = cartonCost > 0;
-  const unit = hasBox ? '元/箱' : '元/包';
+  const unit = hasBox ? '元/箱' : packs > 1 ? `元/${packs}包` : '元/包';
 
   const cost = paperCost + procCost + innerCost + cartonCost;
   const withShip = cost + num('freight');
+  const valid = tp > 0 && Number.isInteger(num('sheets')) && num('tonPrice') > 0
+    && (!isCustomPack() || (num('packCustom') > 0 && Number.isInteger(num('packCustom'))))
+    && ['processing','inner','carton','freight'].every(id => num(id) >= 0);
+  const s = SPEC[sizeKey];
+  snapshots.copy = valid ? {
+    title: '复印纸', sizeText: `${s.name}（${s.dim} mm）`,
+    gsm: num('gsm'), sheets: num('sheets'), sheetUnit: '包',
+    unit: hasBox ? '箱' : packs > 1 ? '组' : '包', packs,
+    ton: num('tonPrice'), usage: packs / tp, cost: withShip,
+    note: num('freight') ? '已含当前运费' : '未计运费'
+  } : null;
 
   $('result').textContent = cost.toFixed(2);
   $('resultShip').textContent = withShip.toFixed(2);
@@ -837,12 +1064,23 @@ function calculate() {
 
   // 实际重量 ≈ 克重 × 页数 × 包数 × 单张面积 ÷ 1000 + 纸箱毛重
   const paperKg = num('gsm') * num('sheets') * packs * SPEC[sizeKey].area / 1000;
-  const boxKg = hasBox ? cartonWeightOf(sizeKey, packs) : 0;
+  let boxKg = hasBox ? cartonWeightOf(sizeKey, packs) : 0;
+  const canEditKg = hasBox && isBSize(sizeKey);
+  $('cartonKgRow').classList.toggle('hidden', !canEditKg);
+  if (canEditKg) {
+    $('cartonKg').placeholder = boxKg;
+    $('cartonKgHint').textContent = `留空按 ${boxKg} kg 估算，可修改；只影响实际重量`;
+    if ($('cartonKg').value !== '' && num('cartonKg') >= 0) boxKg = num('cartonKg');
+  }
   $('realWeight').textContent = (paperKg + boxKg).toFixed(2);
   $('realNote').textContent = boxKg
     ? `纸 ${paperKg.toFixed(2)} + 箱 ${boxKg}`
     : `纸 ${paperKg.toFixed(2)}`;
 
+  if (!valid) {
+    ['result','resultShip','perPack'].forEach(id => $(id).textContent = '—');
+    $('breakdown').textContent = '请检查吨价、克重、张数、包数和费用。';
+  }
   updateHints(sizeKey, packs, hasBox);
   save();
 }
@@ -859,6 +1097,7 @@ function save() {
       sheets: $('sheets').value,
       inner: $('inner').value,
       carton: $('carton').value,
+      ...(isBSize($('size').value) ? { procDirty, cartonDirty, cartonKg: $('cartonKg').value } : {}),
       freight: $('freight').value
     }));
   } catch (e) {}
@@ -882,6 +1121,12 @@ function restore() {
     cartonDirty = true;
     $('inner').value = s.inner;
     $('carton').value = s.carton;
+    if (isBSize(s.size)) {
+      procDirty = s.procDirty ?? false;
+      cartonDirty = s.cartonDirty ?? true;
+      if (!cartonDirty) $('carton').value = cartonDefaultOf(s.size, currentPacks()).toFixed(2);
+      $('cartonKg').value = s.cartonKg ?? '';
+    }
     $('freight').value = s.freight;
     return true;
   } catch (e) { return false; }
@@ -894,12 +1139,14 @@ function syncCustomRow() {
 /* -------- 事件 -------- */
 
 $('size').addEventListener('change', () => {
-  // 换纸型时按该纸型的加工费默认值；你手改过就保留手改值
-  if (!procDirty) $('processing').value = SPEC[$('size').value].proc;
-  // 换纸型时不把「自定义」带过去，回到该纸型的常用包数
-  fillPackOptions($('size').value, isCustomPack() ? null : $('pack').value);
+  // 先重置张数，再按新纸型和张数计算内包价。
+  const sizeKey = $('size').value;
+  $('processing').value = SPEC[sizeKey].proc;
+  procDirty = false;
+  $('sheets').value = common.sheets;
+  fillPackOptions(sizeKey);
   syncCustomRow();
-  applyDefaults($('size').value, currentPacks());
+  applyDefaults(sizeKey, currentPacks());
   calculate();
 });
 
@@ -916,7 +1163,7 @@ $('packCustom').addEventListener('input', () => {
   calculate();
 });
 
-['tonPrice', 'gsm', 'sheets', 'freight'].forEach(id => {
+['tonPrice', 'gsm', 'sheets', 'freight', 'cartonKg'].forEach(id => {
   $(id).addEventListener('input', calculate);
 });
 
@@ -935,32 +1182,27 @@ $('inner').addEventListener('input', () => {
   calculate();
 });
 
-$('reset').addEventListener('click', () => {
+function resetCopy() {
   try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-  $('tonPrice').value = 4900;
+  $('tonPrice').value = common.price;
   $('processing').value = SPEC.A4.proc;
   procDirty = false;
   $('freight').value = 0;
-  $('gsm').value = 70;
-  $('sheets').value = 500;
+  $('gsm').value = common.gsm;
+  $('sheets').value = common.sheets;
   $('packCustom').value = 5;
   $('size').value = 'A4';
-  fillPackOptions('A4', 5);
+  fillPackOptions('A4');
   syncCustomRow();
-  applyDefaults('A4', 5);
+  applyDefaults('A4', currentPacks());
   calculate();
-});
+}
+$('reset').addEventListener('click', resetCopy);
 
 /* -------- 初始化 -------- */
 fillSizeOptions();
-if (!restore()) {
-  $('size').value = 'A4';
-  $('processing').value = SPEC.A4.proc;
-  fillPackOptions('A4', 5);
-  syncCustomRow();
-  applyDefaults('A4', 5);
-}
-calculate();
+if (restore()) calculate();
+else resetCopy();
 </script>
 
 <script>
@@ -987,7 +1229,11 @@ calculate();
     tonPrice: 5800, proc: 100
   };
 
-  const OFF_KEY = 'cpc.offset.v2';
+  const OFF_KEY = 'cpc.A.offset.1';
+  register('双胶纸', 'off.price', '吨价（元/吨）', DEFAULTS, 'tonPrice', 0.01);
+  register('双胶纸', 'off.proc', '加工费（元/吨）', DEFAULTS, 'proc');
+  register('双胶纸', 'off.gsm', '克重（g/m²）', DEFAULTS, 'gsm', 0.01);
+  register('双胶纸', 'off.sheets', '每令张数', DEFAULTS, 'sheets', 1, 1);
 
   function dims() {
     const k = $('oSize').value;
@@ -1015,6 +1261,8 @@ calculate();
 
     const reamKg = (gsm > 0 && area > 0 && sheets > 0) ? gsm * area * sheets / 1000 : 0;
     const reamsPerTon = reamKg > 0 ? 1000 / reamKg : 0;
+    snapshots.offset = null;
+    $('oProcHint').textContent = `默认 ${DEFAULTS.proc} 元/吨，可手改`;
 
     // 自定义尺寸没填全时，不硬算 0，直接提示
     if (!reamKg) {
@@ -1034,6 +1282,10 @@ calculate();
     const paperCost = num('oTonPrice') * reamKg / 1000;
     const procCost  = num('oProc') * reamKg / 1000;
     const total = paperCost + procCost;
+    if (d.w > 0 && d.h > 0 && Number.isInteger(sheets) && num('oTonPrice') > 0 && num('oProc') >= 0) {
+      snapshots.offset = { title: '双胶纸', sizeText: `${d.w}×${d.h} mm`, gsm, sheets, sheetUnit: '令',
+        unit: '令', ton: num('oTonPrice'), usage: reamKg / 1000, cost: total, note: '已含加工费' };
+    }
 
     $('oResult').textContent = total.toFixed(2);
     $('oPerSheet').textContent = sheets > 0 ? (total / sheets).toFixed(4) : '—';
@@ -1100,9 +1352,10 @@ calculate();
     calculate();
   });
 
-  restore();
-  syncCustomRow();
-  calculate();
+  if (restore()) {
+    syncCustomRow();
+    calculate();
+  } else $('oReset').click();
 })();
 </script>
 
@@ -1138,8 +1391,14 @@ calculate();
             lenMode: 'manual', manualLen: 43.19, gsm: 70, paper: 'cm70' }
   };
 
-  const REC_KEY = 'cpc.receipt.v1';
-  const PAPER_KEY = 'cpc.paper.v1';   // 自己存的原纸（存本机浏览器）
+  const REC_KEY = 'cpc.A.receipt.1';
+  for (const [key, spec] of Object.entries(RSPEC)) {
+    const group = `收银纸 · ${key} mm`;
+    register(group, key+'.ppm', '每平米价（元/m²）', spec, 'ppm', 0.01);
+    register(group, key+'.aux', '辅料人工（元/卷）', spec, 'aux');
+    register(group, key+'.profit', '利润（元/卷）', spec, 'profit');
+  }
+  const PAPER_KEY = 'cpc.A.paper.1';
 
   let userPapers = [];
   let lastPaperKey = 'cm70';
@@ -1270,6 +1529,13 @@ calculate();
     const profit = num('rProfit');
     const cost = paperCost + aux + profit;
     const qty = Math.max(1, Math.round(num('rQty')) || 1);
+    snapshots.receipt = area > 0 && stripMm > 0 && len > 0 && num('rPpm') > 0
+      && Number.isInteger(strips) && aux >= 0 && profit >= 0 ? {
+        title: '收银纸', unit: '卷', qty, gsm,
+        sizeText: `${$('rSize').value === 'custom' ? +stripMm.toFixed(2) : $('rSize').value} mm · 约 ${+len.toFixed(2)} 米/卷`,
+        ton: gsm > 0 ? num('rPpm') * 1e6 / gsm : 0,
+        cost, usage: area * gsm / 1e6, note: '按每平米价和克重折算吨价，含辅料人工及已填利润'
+      } : null;
 
     // 提示
     $('rSlitHint').textContent = stripMm > 0
@@ -1452,7 +1718,7 @@ calculate();
    ============================================================ */
 (function () {
   const $ = id => document.getElementById(id);
-  const MODE_KEY = 'cpc.mode';
+  const MODE_KEY = 'cpc.A.mode';
   const PANELS = ['copy', 'offset', 'receipt'];
   const TITLES = {
     copy:    { title: '复印纸加工自动计算', sub: '静电原分切 · 成品单价核算' },
@@ -1502,20 +1768,309 @@ calculate();
           .filter(Boolean).join(' · ');
         price = lbVal('oResult') + ' 元/令';
       } else if (curMode === 'receipt') {
-        sum = [lbText('rSize'), lbVal('rStrips') + '条', lbVal('rGsm') + 'g', lbVal('rQty') + '卷']
+        sum = [lbText('rSize').split('（')[0], lbVal('rStrips') + '条', lbVal('rGsm') ? lbVal('rGsm') + 'g' : '', lbVal('rQty') + '卷']
           .filter(Boolean).join(' · ');
         price = lbVal('rResult') + ' 元/卷';
       } else {
-        sum = [lbText('size'), lbVal('pack') + '包', lbVal('sheets') + '张', lbVal('gsm') + 'g']
+        const pack = currentPacks();
+        sum = [SPEC[$('size').value].name, pack + '包', lbVal('sheets') + '张', lbVal('gsm') + 'g']
           .filter(Boolean).join(' · ');
-        price = lbVal('result') + ' ' + (lbVal('unit1') || '元/包');
+        price = (num('freight') > 0 ? '含运费 ' : '') + lbVal('resultShip') + ' ' + lbVal('unit2');
       }
     } catch (e) {}
     $('lbSum').textContent = sum;
     $('lbPrice').textContent = price;
   }
   lbUpdate();
-  setInterval(lbUpdate, 400);
+  for (const event of ['input', 'change', 'click']) $('calculator').addEventListener(event, lbUpdate);
+  window.addEventListener('hashchange', () => requestAnimationFrame(lbUpdate));
+})();
+</script>
+<script>
+(() => {
+  const currentMode = () => document.querySelector('#tabs .on').dataset.mode;
+  let timer;
+  function notice(text) {
+    clearTimeout(timer);
+    $('notice').textContent = text;
+    $('notice').classList.remove('hidden');
+    timer = setTimeout(() => $('notice').classList.add('hidden'), 2600);
+  }
+  document.querySelectorAll('[data-close]').forEach(button => {
+    button.addEventListener('click', () => button.closest('dialog').close());
+  });
+  function currentProduct() {
+    const product = snapshots[currentMode()];
+    if (!product) notice('请先补全规格、原纸单价和数量，检查各项费用。');
+    return product;
+  }
+  function formatSpec(p, gsm = p.gsm, sheets = p.sheets) {
+    const parts = [p.sizeText];
+    if (gsm > 0) parts.push(`${gsm} 克`);
+    if (p.sheetUnit) parts.push(`${sheets} 张/${p.sheetUnit}`);
+    if (p.packs && p.unit !== '包') parts.push(`${p.packs} 包/${p.unit}`);
+    return parts.join(' · ');
+  }
+  const money = amount => (Math.round((amount + Number.EPSILON) * 100) / 100).toFixed(2);
+  const signed = n => (n > 0 ? '+' : '') + n;
+  const displayTon = n => String(+n.toFixed(2));
+  function renderCompare() {
+    const p = snapshots[currentMode()];
+    const step = num('compareStep');
+    const table = $('compareTable');
+    const invalid = !Number.isSafeInteger(step) || step < 1 || step > 1e7;
+    table.classList.toggle('hidden', invalid);
+    $('compareError').textContent = invalid ? '请输入大于 0 的整数档距。' : '';
+    if (invalid) return;
+    const byPack = p.packs > 1;
+    const headings = ['每吨涨跌','吨价',`元/${p.unit}`];
+    if (byPack) headings.push('元/包');
+    headings.push(`每${p.unit}差额`);
+    const head = table.tHead;
+    const body = table.tBodies[0];
+    head.replaceChildren();
+    body.replaceChildren();
+    const title = head.insertRow();
+    headings.forEach(t => {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = t;
+      title.append(th);
+    });
+    for (let i = -4; i <= 4; i++) {
+      const delta = i * step;
+      const ton = p.ton + delta;
+      if (ton <= 0) continue;
+      const result = p.cost + delta * p.usage;
+      const row = body.insertRow();
+      if (!i) row.className = 'base';
+      const add = (text, color='') => {
+        const td = row.insertCell();
+        td.textContent = text;
+        td.className = color;
+      };
+      const color = i < 0 ? 'down' : i > 0 ? 'up' : '';
+      add(i ? signed(delta) : '当前', color);
+      add(displayTon(ton));
+      add(money(result));
+      if (byPack) add(money(result / p.packs));
+      const diff = delta * p.usage;
+      add(!i ? '—' : (diff > 0 ? '+' : '') + diff.toFixed(Math.abs(diff) < 0.01 ? 4 : 2), color);
+    }
+    $('compareNote').textContent = `金额单位：元。${p.note}。仅调整原纸吨价，其余参数不变。差额按未舍入的价格计算。`
+      + (p.ton <= 4 * step ? '已略去非正吨价。' : '');
+  }
+  $('openCompare').onclick = () => {
+    const p = currentProduct();
+    if (!p) return;
+    if (!(p.ton > 0)) { notice('请先填写收银纸克重，才能折算原纸吨价。'); return; }
+    $('compareStep').value = common.step;
+    $('compareSummary').textContent = `${p.title} · ${formatSpec(p)}｜当前 ${displayTon(p.ton)} 元/吨`;
+    renderCompare();
+    $('compareDialog').showModal();
+  };
+  $('compareStep').oninput = renderCompare;
+  $('stepDefault').onclick = () => { $('compareStep').value = common.step; renderCompare(); };
+
+  // 仅从允许给客户看的规格、手填售价和商务条款生成文本。
+  function renderQuote() {
+    const p = snapshots[currentMode()];
+    const sheets = num('sellSheets');
+    const gsm = num('sellGsm');
+    const price = num('sellPrice');
+    const cents = Math.round(price * 100);
+    const qty = $('sellQty').value === '' ? null : num('sellQty');
+    const preview = $('quotePreview');
+    $('copyQuote').disabled = true;
+    $('copyStatus').textContent = '';
+    $('quoteSummary').textContent = `${p.title} · ${p.sizeText}`;
+    if (p.sheetUnit && (sheets < 1 || !Number.isSafeInteger(sheets))) {
+      preview.textContent = `每${p.sheetUnit}张数请填正整数。`;
+      return;
+    }
+    if (!$('sellGsm').validity.valid || ($('sellGsm').value !== '' && gsm <= 0)) {
+      preview.textContent = '请填写大于 0 的克重。';
+      return;
+    }
+    const spec = formatSpec(p, gsm, sheets);
+    $('quoteSummary').textContent = `${p.title} · ${spec}`;
+    if (price <= 0 || !$('sellPrice').validity.valid || !Number.isSafeInteger(cents)) {
+      preview.textContent = '请填写对外售价，最多两位小数。';
+      return;
+    }
+    if (!$('sellQty').validity.valid || (qty !== null && (qty < 1 || !Number.isSafeInteger(cents * qty)))) {
+      preview.textContent = '数量请填正整数，或留空。';
+      return;
+    }
+    const terms = [$('sellTax').value, $('sellShipping').value].filter(Boolean);
+    const remark = $('sellRemark').value.trim();
+    const lines = [`【${p.title}报价】`, `规格：${spec}`, `单价：${money(price)} 元/${p.unit}`];
+    if (qty) lines.push(`数量：${qty} ${p.unit}`, `合计：${(cents * qty / 100).toFixed(2)} 元`);
+    if (terms.length) lines.push(`说明：${terms.join('，')}`);
+    if (remark) lines.push(`备注：${remark}`);
+    preview.textContent = lines.join('\n');
+    $('copyQuote').disabled = false;
+  }
+  $('openQuote').onclick = () => {
+    const p = currentProduct();
+    if (!p) return;
+    const bySheet = Boolean(p.sheetUnit);
+    $('sellSheetsField').classList.toggle('hidden', !bySheet);
+    $('sellSheets').disabled = !bySheet;
+    $('sellSheetsLabel').textContent = bySheet ? `每${p.sheetUnit}张数` : '';
+    $('sellSheets').value = p.sheets ?? '';
+    $('sellGsmField').classList.toggle('span-all', !bySheet);
+    $('sellGsm').required = bySheet;
+    $('sellGsm').placeholder = bySheet ? '' : '可不填';
+    $('sellGsm').value = p.gsm > 0 ? p.gsm : '';
+    $('priceLabel').textContent = `对外售价（元/${p.unit}）`;
+    $('qtyLabel').textContent = `数量（${p.unit}）`;
+    $('sellPrice').value = '';
+    $('sellQty').value = p.qty || '';
+    ['sellTax','sellShipping','sellRemark'].forEach(id => $(id).value = '');
+    renderQuote();
+    $('quoteDialog').showModal();
+    if (!matchMedia('(max-width:480px)').matches) $('sellPrice').focus();
+  };
+  $('quoteDialog').addEventListener('input', renderQuote);
+  $('copyQuote').onclick = async () => {
+    const preview = $('quotePreview');
+    const text = preview.textContent;
+    let copied = false;
+    try { await navigator.clipboard.writeText(text); copied = true; } catch (e) {
+      const range = document.createRange();
+      range.selectNodeContents(preview);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      try { copied = document.execCommand('copy'); } catch (e) {}
+      if (copied) selection.removeAllRanges();
+    }
+    $('copyStatus').textContent = copied ? '报价已复制，可以粘贴到微信。' : '请长按上方报价文字，选择复制。';
+  };
+
+  // 独立的 #settings 页面。表单只编辑草稿，保存时再同步受影响的字段。
+  const groups = new Map();
+  for (const f of fields) {
+    if (!groups.has(f.group)) {
+      const section = document.createElement('details');
+      section.className = 'setting-group';
+      const title = document.createElement('summary');
+      title.textContent = f.group;
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      section.append(title, grid);
+      $('settingsFields').append(section);
+      groups.set(f.group, grid);
+    }
+    const label = document.createElement('label');
+    label.textContent = f.label;
+    const el = document.createElement(f.choices ? 'select' : 'input');
+    if (f.choices) {
+      f.choices.forEach(n => el.add(new Option(n+' 包', n)));
+    } else {
+      el.type = 'number';
+      el.min = f.min;
+      el.max = 1e7;
+      el.step = f.step;
+      el.inputMode = f.step === 1 ? 'numeric' : 'decimal';
+    }
+    el.name = f.key;
+    el.required = true;
+    label.append(el);
+    groups.get(f.group).append(label);
+    f.el = el;
+  }
+  const activeGroup = () => currentMode() === 'copy' ? `复印纸 · ${$('size').value}（`
+    : currentMode() === 'offset' ? '双胶纸' : `收银纸 · ${$('rSize').value === '80' ? '80' : '57'}`;
+  let lastTop = 0;
+  function showPage() {
+    const setting = location.hash === '#settings';
+    if (setting) lastTop = window.scrollY;
+    $('calculator').classList.toggle('hidden', setting);
+    $('settingsPage').classList.toggle('hidden', !setting);
+    document.body.classList.toggle('setting-mode', setting);
+    document.title = setting ? '参数设置' : $('pageTitle').textContent;
+    if (setting) {
+      $('settingError').textContent = '';
+      for (const f of fields) f.el.value = f.target[f.prop];
+      for (const [name, grid] of groups) {
+        grid.parentElement.open = name === '对照表' || name.startsWith(activeGroup())
+          || (currentMode() === 'copy' && name === '复印纸 · 通用');
+      }
+    }
+    window.scrollTo(0, setting ? 0 : lastTop);
+  }
+  window.addEventListener('hashchange', showPage);
+  if (location.hash === '#settings') showPage();
+  $('factory').onclick = () => {
+    for (const f of fields) f.el.value = f.factory;
+    $('settingError').textContent = '已填入出厂值。保存后生效，返回可取消。';
+  };
+
+  function applyChanges(changed) {
+    const update = (key, id, value) => {
+      if (changed.has(key)) $(id).value = value;
+    };
+    const size = $('size').value;
+    update('price','tonPrice',common.price);
+    update('gsm','gsm',common.gsm);
+    update('sheets','sheets',common.sheets);
+    if (changed.has(size+'.proc')) {
+      $('processing').value = SPEC[size].proc;
+      procDirty = false;
+    }
+    if (changed.has(size+'.def')) {
+      fillPackOptions(size);
+      syncCustomRow();
+      applyDefaults(size, currentPacks());
+    }
+    const packKey = size+'-'+currentPacks();
+    if (changed.has(size+'.inner') || changed.has('sheets')) innerDirty = false;
+    if (changed.has(packKey+'.carton')) {
+      $('carton').value = cartonDefaultOf(size,currentPacks()).toFixed(2);
+      cartonDirty = false;
+    }
+    if (changed.has(packKey+'.kg')) $('cartonKg').value = '';
+    calculate();
+    const downstream = {
+      'off.price':'oTonPrice','off.proc':'oProc','off.gsm':'oGsm','off.sheets':'oSheets',
+      [$('rSize').value+'.ppm']:'rPpm',[$('rSize').value+'.aux']:'rAux',[$('rSize').value+'.profit']:'rProfit'
+    };
+    for (const f of fields) {
+      const id = downstream[f.key];
+      if (id && changed.has(f.key)) {
+        $(id).value = f.target[f.prop];
+        $(id).dispatchEvent(new Event('input'));
+      }
+    }
+  }
+  $('settingsForm').onsubmit = event => {
+    event.preventDefault();
+    const values = {};
+    const changed = new Set();
+    for (const f of fields) {
+      const v = Number(f.el.value);
+      if (f.el.value === '' || !f.valid(v) || !f.el.validity.valid) {
+        f.el.closest('details').open = true;
+        f.el.focus();
+        $('settingError').textContent = `${f.group}：请检查${f.label}，最小值 ${f.min}，步长 ${f.step}。`;
+        return;
+      }
+      values[f.key] = v;
+      if (v !== f.target[f.prop]) changed.add(f.key);
+    }
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(values));
+    } catch (e) {
+      $('settingError').textContent = '当前浏览器未能保存，请检查是否允许网站保存数据。';
+      return;
+    }
+    for (const f of fields) f.target[f.prop] = values[f.key];
+    applyChanges(changed);
+    location.replace('#calculator');
+    notice('参数已保存');
+  };
 })();
 </script>
 </body>
