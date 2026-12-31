@@ -283,6 +283,13 @@
   .grid label, .field { display:block; min-width:0; margin:0; color:#445750; font-size:13px; line-height:1.6; }
   .grid input,.grid select,.field input,.field select { margin-top:4px; min-height:38px; }
   .span-all { grid-column:1/-1; }
+  .quote-reference {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    gap:3px 8px; padding:9px 11px; border-radius:9px; background:#fff6e6; color:#734914;
+    font-size:13px; line-height:1.5;
+  }
+  .quote-reference strong { font-size:17px; font-variant-numeric:tabular-nums; }
+  .quote-reference small { flex-basis:100%; font-size:12px; }
   .preview { border:1px solid #d6e7e1; border-radius:11px; color:#1e362e; white-space:pre-wrap; overflow-wrap:anywhere;
     padding:13px; background:#f6faf8; font:inherit; font-size:14px; line-height:1.8; min-height:88px; user-select:text; margin:8px 0 0; }
   .actions { margin-top:14px; }
@@ -765,6 +772,10 @@
     <div class="grid">
       <label id="sellSheetsField"><span id="sellSheetsLabel">每包张数</span><input type="number" id="sellSheets" min="1" step="1" inputmode="numeric" autocomplete="off" required></label>
       <label id="sellGsmField">克重（g/m²）<input type="number" id="sellGsm" min="0" step="any" inputmode="decimal" autocomplete="off"></label>
+      <div class="quote-reference span-all">
+        <span>原核算成本</span><strong id="quoteCost"></strong>
+        <small id="quoteCostNote"></small>
+      </div>
       <label><span id="priceLabel">对外售价</span><input type="number" id="sellPrice" placeholder="手填最终售价" step="0.01" min="0.01" inputmode="decimal" autocomplete="off"></label>
       <label><span id="qtyLabel">数量</span><input type="number" id="sellQty" placeholder="可不填" step="1" min="1" inputmode="numeric"></label>
       <label>税费<select id="sellTax"><option value="">不注明</option><option>含税</option><option>不含税</option></select></label>
@@ -1534,7 +1545,7 @@ else resetCopy();
         title: '收银纸', unit: '卷', qty, gsm,
         sizeText: `${$('rSize').value === 'custom' ? +stripMm.toFixed(2) : $('rSize').value} mm · 约 ${+len.toFixed(2)} 米/卷`,
         ton: gsm > 0 ? num('rPpm') * 1e6 / gsm : 0,
-        cost, usage: area * gsm / 1e6, note: '按每平米价和克重折算吨价，含辅料人工及已填利润'
+        cost, beforeProfit: paperCost + aux, usage: area * gsm / 1e6, note: '按每平米价和克重折算吨价，含辅料人工及已填利润'
       } : null;
 
     // 提示
@@ -1923,6 +1934,10 @@ else resetCopy();
     $('sellGsm').required = bySheet;
     $('sellGsm').placeholder = bySheet ? '' : '可不填';
     $('sellGsm').value = p.gsm > 0 ? p.gsm : '';
+    // 仅供报价人对照原核算结果，独立于客户预览和剪贴板。
+    $('quoteCost').textContent = `${(p.beforeProfit ?? p.cost).toFixed(2)} 元/${p.unit}`;
+    const costNote = p.beforeProfit == null ? p.note : `含利润单价 ${p.cost.toFixed(2)} 元/卷`;
+    $('quoteCostNote').textContent = `${costNote} · 仅自己可见，不复制`;
     $('priceLabel').textContent = `对外售价（元/${p.unit}）`;
     $('qtyLabel').textContent = `数量（${p.unit}）`;
     $('sellPrice').value = '';
